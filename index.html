@@ -501,6 +501,16 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
 /* v40 */
 .app-root .cmp-radar{background:#FFFFFF!important}
 .dark .app-root .cmp-radar{background:#161920!important}
+/* v41 */
+/* week column: default height shows about 3 cards; resizable still */
+.app-root .wk-col{height:440px!important;min-height:300px}
+.app-root .wk-col .stack-list{flex:1 1 auto;min-height:0!important;max-height:none!important;gap:8px;padding-bottom:4px}
+/* scroll reveal (replaces stacking) */
+.app-root .stack-card{position:relative!important;top:auto!important;z-index:auto!important;transform:none!important;margin:0!important}
+@supports (animation-timeline: view()){
+  @keyframes revealUp{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+  .app-root .stack-card{animation:revealUp linear both;animation-timeline:view(block);animation-range:entry 0% entry 35%}
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin></head>
 <body x-data="app()" x-init="init()"><div class="blob blob--teal" aria-hidden="true"></div><div class="blob blob--violet" aria-hidden="true"></div><div class="blob blob--blue" aria-hidden="true"></div>
@@ -1287,8 +1297,8 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
                 </div>
                 <div class="overflow-y-auto pr-1 stack-list" style="max-height:calc(4 * 104px)">
                   <template x-for="(u,idx) in wkItems(k)" :key="u.ID">
-                    <div class="solid p-2.5 text-sm flex flex-col stack-card" :style="'height:96px;overflow:hidden;top:'+(idx*12)+'px;z-index:'+(idx+1)+';transform:scale('+(1-Math.min(idx,4)*0.01)+')'">
-                      <div class="flex items-center justify-between gap-1"><span class="chip" :class="{'Visit':'c-ac','Call':'c-tl','Sample':'c-ok'}[u.Aksi]||'c-mu'" x-text="u.Aksi"></span><span class="text-[11px]" style="color:var(--mut)" x-text="fmtD(u.Tanggal)"></span></div>
+                    <div class="solid p-2.5 text-sm flex flex-col stack-card" style="height:96px;overflow:hidden">
+                      <div class="flex items-center justify-between gap-1"><span class="chip" :class="{'Visit':'c-ac','Contact':'c-tl','Call':'c-tl','Sample':'c-ok'}[u.Aksi]||'c-mu'" x-text="u.Aksi"></span><span class="text-[11px]" style="color:var(--mut)" x-text="fmtD(u.Tanggal)"></span></div>
                       <button class="font-bold text-left truncate" @click="tab='customer';cd=u.CustID" x-text="custName(u.CustID)"></button>
                       <p class="text-xs truncate" x-text="u.Catatan||'–'"></p>
                       <p class="text-[11px] mt-auto truncate" style="color:var(--mut)" x-show="u.FollowUpBerikutnya" x-text="'Follow up: '+fmtD(u.FollowUpBerikutnya)"></p>
@@ -1434,10 +1444,10 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
     <p class="text-xs mb-3" style="color:var(--mut)" x-text="'Week-'+wkF.wk+' · '+fmtD(wkBounds(wkF.wk).s)+' – '+fmtD(wkBounds(wkF.wk).e)"></p>
     <div class="grid sm:grid-cols-2 gap-3">
       <label class="lb sm:col-span-2">Nama customer *<select class="inp" x-model="wkF.f.CustID"><option value="">— pilih —</option><template x-for="c in planCusts" :key="c.ID"><option :value="c.ID" x-text="cn(c)"></option></template></select></label>
-      <label class="lb">Kegiatan<select class="inp" x-model="wkF.f.aksi"><option>Visit</option><option>Call</option><option>Sample</option></select></label>
+      <label class="lb">Kegiatan<select class="inp" x-model="wkF.f.aksi"><option value="Contact">Contact (Call/WA)</option><option>Visit</option><option>Sample</option></select></label>
       <label class="lb">Tanggal kegiatan<input type="date" class="inp" x-model="wkF.f.tanggal" :min="wkBounds(wkF.wk).s" :max="wkBounds(wkF.wk).e"></label>
       <label class="lb sm:col-span-2">Catatan aktivitas *<input class="inp" x-model="wkF.f.catatan" maxlength="500"></label>
-      <label class="lb sm:col-span-2">Follow up berikutnya<input type="date" class="inp" x-model="wkF.f.followUp"></label>
+      
     </div>
     <div class="flex justify-end gap-2 mt-4"><button class="btn2" @click="wkF.open=false">Batal</button><button class="btn" :disabled="loading" @click="wkSave()"><span x-show="loading" class="spin" aria-hidden="true"></span><span x-show="!loading">Simpan</span><span x-show="loading">Menyimpan…</span></button></div>
   </div></div></template>
