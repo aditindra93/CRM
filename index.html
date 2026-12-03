@@ -511,6 +511,41 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
   @keyframes revealUp{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
   .app-root .stack-card{animation:revealUp linear both;animation-timeline:view(block);animation-range:entry 0% entry 35%}
 }
+/* v43 */
+.app-root .pipe-card{height:168px;overflow:hidden;display:flex;flex-direction:column}
+/* v44 */
+/* kanban card: no neumorphic halo spilling outside the card */
+.app-root .pipe-card{box-shadow:0 1px 2px rgba(15,23,42,.06)!important;background:var(--solid)!important}
+.app-root .choice{text-align:left;padding:10px 12px;border-radius:14px;background:#F5F7FA;color:#334155;border:0;box-shadow:-3px -3px 7px #FFFFFF,3px 3px 7px rgba(174,185,201,.45);transition:transform 150ms,box-shadow 150ms;font-size:13px}
+.app-root .choice:active{box-shadow:inset -3px -3px 7px #FFFFFF,inset 3px 3px 7px rgba(174,185,201,.4);transform:scale(.98)}
+.app-root .choice.choice-on{box-shadow:inset -3px -3px 7px #FFFFFF,inset 3px 3px 7px rgba(107,92,231,.22);color:#6B5CE7;font-weight:700}
+.dark .app-root .choice{background:#161920;color:#E2E8F0;box-shadow:-3px -3px 7px rgba(255,255,255,.04),3px 3px 7px rgba(0,0,0,.6)}
+.dark .app-root .choice.choice-on{color:#E5C158;box-shadow:inset -3px -3px 7px rgba(255,255,255,.04),inset 3px 3px 7px rgba(0,0,0,.6)}
+/* v45 */
+.app-root .pipe-stage-row{scrollbar-width:thin}
+.app-root .choice.choice-tiny{flex:0 0 auto;min-width:0;padding:6px 10px;text-align:center;white-space:nowrap;font-size:12px}
+.app-root .choice.choice-tiny b{display:block}
+/* v47 */
+/* Product Inquiry: compact Total Qty column, frozen Product + Total Qty */
+.app-root .matrix-tbl th:nth-child(2),.app-root .matrix-tbl td:nth-child(2){width:96px;min-width:96px;max-width:96px;text-align:right;font-variant-numeric:tabular-nums;left:230px}
+.app-root .matrix-tbl tbody td:first-child{z-index:20!important}
+.app-root .matrix-tbl thead tr:first-child th:first-child{z-index:40!important}
+.app-root .matrix-tbl thead tr:first-child th:nth-child(2){z-index:35!important}
+/* v48 */
+/* Product Inquiry: narrower Total Qty column */
+.app-root .matrix-tbl th:nth-child(2),.app-root .matrix-tbl td:nth-child(2){width:72px!important;min-width:72px!important;max-width:72px!important}
+/* Product Inquiry: customer status row slides under the two frozen columns */
+.app-root .matrix-tbl thead tr:nth-child(2) th:nth-child(n+3){z-index:10!important}
+.app-root .matrix-tbl thead tr:nth-child(2) th:first-child{z-index:45!important}
+.app-root .matrix-tbl thead tr:nth-child(2) th:nth-child(2){z-index:44!important}
+/* v49 */
+.app-root .sw{position:relative;width:46px;height:26px;border-radius:999px;border:0;background:#E2E8F0;box-shadow:inset 2px 2px 5px rgba(174,185,201,.45),inset -2px -2px 5px #FFFFFF;cursor:pointer;transition:background-color .2s}
+.app-root .sw .sw-knob{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 6px rgba(15,23,42,.25);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.app-root .sw.sw-on{background:linear-gradient(135deg,#6366F1,#818CF8)}
+.app-root .sw.sw-on .sw-knob{transform:translateX(20px)}
+.dark .app-root .sw{background:#161920}
+/* v52 */
+.app-root .po-tbl td,.app-root .tbl td{vertical-align:top}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin></head>
 <body x-data="app()" x-init="init()"><div class="blob blob--teal" aria-hidden="true"></div><div class="blob blob--violet" aria-hidden="true"></div><div class="blob blob--blue" aria-hidden="true"></div>
@@ -681,7 +716,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
     <header class="flex items-center gap-2 sm:gap-3 p-3 sticky top-0 z-30">
       <button class="rbtn lg:hidden" @click="menu=!menu" aria-label="Menu"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('menu')"></svg></button>
       <div class="min-w-0 flex-1 info-fade" :class="scrolled?'faded':''">
-        <p class="text-xs font-semibold" style="color:var(--mut)" x-text="dateLong"></p>
+        <div class="flex items-center gap-3 flex-wrap"><p class="text-xs font-semibold" style="color:var(--mut)" x-text="dateLong"></p><p class="text-[11px]" style="color:var(--mut)" x-html="fiscalHtml()"></p></div>
         <template x-for="t in [tickIdx]" :key="t"><p class="text-sm font-bold truncate tick-fade" x-text="tickText"></p></template>
       </div>
       <div class="hidden sm:block text-right text-[11px] leading-tight info-fade" :class="scrolled?'faded':''" style="color:var(--mut)">USD/IDR<br><b class="text-sm" style="color:var(--tx)" x-text="rateOf('USD')"></b></div>
@@ -920,7 +955,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
         <tr>
           <th class="sticky-col" style="min-width:230px;position:sticky;left:0;z-index:2;background:var(--solid)">Product</th>
           
-          <th class="n" style="min-width:110px">Total qty (kg)</th>
+          <th class="n" style="min-width:72px;text-align:center;line-height:1.15;white-space:normal">Total Qty<br>(KG)</th>
           <template x-for="c in inqM().custs" :key="c.ID"><th style="min-width:150px;white-space:normal;vertical-align:bottom" x-text="c.Nama"></th></template>
         </tr>
         <tr>
@@ -938,7 +973,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
           </tr>
           <template x-for="p in g.prods" :key="p.k">
             <tr>
-              <td class="font-semibold" style="position:sticky;left:0;z-index:1;background:var(--solid);min-width:230px"><div x-text="p.n"></div><input class="inp mt-1" style="padding:3px 8px;font-size:12px" list="inqCatList" :value="p.cat" @change="inqSetCat(p,$event.target.value)" placeholder="Kategori" aria-label="Kategori produk"></td>
+              <td class="font-semibold" style="position:sticky;left:0;z-index:1;background:var(--solid);min-width:230px"><div x-text="p.n"></div><input class="inp mt-1" style="padding:3px 8px;font-size:12px" list="inqCatList" :value="p.cat" @change="inqSetCat(p,$event.target.value)" placeholder="Fungsi" aria-label="Fungsi produk"></td>
               
               <td class="n font-bold" x-text="nf(p.total)"></td>
               <template x-for="c in inqM().custs" :key="c.ID">
@@ -963,14 +998,14 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
     </div>
   </div>
   <div class="glass p-4 overflow-x-auto" x-show="quoCust">
-    <table class="tbl"><thead><tr><th style="width:28px"></th><th>Tanggal Quotation</th><th>Nomor Quotation</th><th>Validity</th><th x-show="quoCustObj&&canManage(quoCustObj)"></th></tr></thead>
+    <table class="tbl"><thead><tr><th style="width:28px"></th><th>Tanggal Quotation</th><th>Nomor Quotation</th><th>Validity</th><th>Produk</th><th x-show="quoCustObj&&canManage(quoCustObj)"></th></tr></thead>
       <tbody>
         <template x-for="q in quoList(quoCust)" :key="q.ID">
           <tr class="hv cursor-pointer" @click="quoOpen[q.ID]=!quoOpen[q.ID]">
             <td x-text="quoOpen[q.ID]?'▾':'▸'"></td>
             <td x-text="fmtD(q.Tanggal)"></td>
             <td class="font-semibold" x-text="q.NoQuotation"></td>
-            <td x-text="quoValidSafe(q)" :title="String(q.Validity||'')"></td>
+            <td x-text="quoValidSafe(q)" :title="String(q.Validity||'')"></td><td><template x-for="(it,k) in (q.Items||[])" :key="k"><div class="text-sm leading-snug" x-text="it.nama"></div></template></td>
             <td class="whitespace-nowrap" x-show="quoCustObj&&canManage(quoCustObj)" @click.stop><button class="ic-act" title="Edit" aria-label="Edit" @click="quoEdit(q)"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" x-html="ic('edit')"></svg></button> <button class="ic-act ic-del" title="Hapus" aria-label="Hapus" @click="quoDel(q)"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" x-html="ic('trash')"></svg></button></td>
           </tr>
         </template>
@@ -1008,7 +1043,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
     <table class="tbl po-tbl"><thead><tr><th>Tanggal PO</th><th>No. PO</th><th>Customer</th><th>Produk</th><th class="n">Qty</th><th class="n" x-show="user.role!=='Sales Executive'">Harga</th><th class="n" x-show="user.role!=='Sales Executive'">Total Nilai PO</th><th>Status</th><th>Owner</th><th></th></tr></thead>
       <tbody>
         <template x-for="o in poRows()" :key="o.ID"><tr>
-          <td x-text="fmtD(o.Tanggal)"></td><td x-text="o.NoPO||'–'"></td><td x-text="o.cust"></td><td x-text="o.prod"></td>
+          <td x-text="fmtD(o.Tanggal)"></td><td x-text="o.NoPO||'–'"></td><td x-text="o.cust"></td><td><template x-for="(it,k) in poItemsById(o.ID)" :key="k"><div class="text-sm leading-snug"><b x-text="it.nama"></b> <span class="text-xs" style="color:var(--mut)" x-text="nf(it.Qty)+' KG × '+rp(it.Harga)+' = '+rp(it.sub)"></span></div></template></td>
           <td class="n" x-text="nf(o.Qty)"></td><td class="n" x-show="user.role!=='Sales Executive'" x-text="rp(o.Harga)"></td><td class="n font-bold" x-show="user.role!=='Sales Executive'" x-text="rp((Number(o.Qty)||0)*(Number(o.Harga)||0))"></td>
           <td><span class="chip" :class="poCls(o.Status)" x-text="o.Status"></span></td><td x-text="o.Owner"></td><td class="whitespace-nowrap"><span x-show="canEdit(o.Owner)"><button class="ic-act" title="Edit" aria-label="Edit" @click="openPO(o)"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" x-html="ic('edit')"></svg></button> <button class="ic-act ic-del" title="Hapus" aria-label="Hapus" @click="delPO(o)"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" x-html="ic('trash')"></svg></button></span></td>
         </tr></template>
@@ -1028,8 +1063,24 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
           </div>
           <div class="flex gap-2 flex-wrap my-4">
             <div class="relative flex-1 min-w-[200px]"><input class="inp" style="padding-left:2.2rem" placeholder="Cari nama customer / segmen…" x-model.debounce.200ms="cq.q"><svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style="color:var(--mut)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('search')"></svg></div>
-            <select class="inp w-auto" x-model="cq.seg" @change="cq.sub=''"><option value="">Semua category</option><option>Industrial</option><option>Consumer</option><option>Trader/Other</option></select><select class="inp w-auto" x-model="cq.sub" x-show="seg2Opts(cq.seg).length"><option value="">Semua segment</option><template x-for="s in seg2Opts(cq.seg)" :key="s"><option x-text="s" :value="s"></option></template></select><select class="inp w-auto" x-model="cq.fin"><option value="">Semua financial</option><option value="No overdue">No Overdue</option><option value="Overdue">Overdue</option></select>
-            <select class="inp w-auto" x-show="team.length>1" x-model="ownerSel"><option value="ALL">Semua sales</option><template x-for="t in team" :key="t.ini"><option :value="t.ini" x-text="t.name"></option></template></select>
+            
+            <div class="relative" @click.outside="cq.fopen=false">
+              <button class="btn2" @click="cq.fopen=!cq.fopen" aria-haspopup="true" :aria-expanded="cq.fopen">Filter <span class="chip c-ac ml-1" x-show="cqCount()" x-text="'('+cqCount()+')'"></span></button>
+              <div class="glass p-4 absolute right-0 mt-2 z-40 w-[300px] max-h-[70vh] overflow-y-auto" style="background:var(--solid)" x-show="cq.fopen" x-cloak>
+                <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Kategori</p>
+                <div class="flex flex-wrap gap-1 mb-3"><template x-for="k in Object.keys(SEG)" :key="k"><button class="chip cursor-pointer" :class="cq.seg===k?'c-ac':''" @click="cq.seg=cq.seg===k?'':k;cq.sub=''" x-text="k"></button></template></div>
+                <template x-if="seg2Opts(cq.seg).length"><div><p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Segmen Industri</p><div class="flex flex-wrap gap-1 mb-3"><template x-for="x in seg2Opts(cq.seg)" :key="x"><button class="chip cursor-pointer" :class="cq.sub===x?'c-ac':''" @click="cq.sub=cq.sub===x?'':x" x-text="x"></button></template></div></div></template>
+                <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Grade</p>
+                <div class="flex gap-1 mb-3"><template x-for="g in ['A','B','C','D']" :key="g"><button class="chip cursor-pointer" :class="cq.grade===g?'c-ac':''" @click="cq.grade=cq.grade===g?'':g" x-text="g"></button></template></div>
+                <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Status</p>
+                <div class="flex gap-1 mb-3"><template x-for="x in ['Existing','Prospecting']" :key="x"><button class="chip cursor-pointer" :class="cq.status===x?'c-ac':''" @click="cq.status=cq.status===x?'':x" x-text="x"></button></template></div>
+                <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Financial</p>
+                <div class="flex gap-1 mb-3"><button class="chip cursor-pointer" :class="cq.fin==='No overdue'?'c-ac':''" @click="cq.fin=cq.fin==='No overdue'?'':'No overdue'">No Overdue</button><button class="chip cursor-pointer" :class="cq.fin==='Overdue'?'c-ac':''" @click="cq.fin=cq.fin==='Overdue'?'':'Overdue'">Overdue</button></div>
+                <div x-show="team.length>1"><p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Owner / Sales</p>
+                  <select class="inp w-full mb-3" x-model="ownerSel"><option value="ALL">Semua sales</option><template x-for="t in team" :key="t.ini"><option :value="t.ini" x-text="t.name"></option></template></select></div>
+                <div class="flex justify-between gap-2 pt-2 border-t" style="border-color:rgba(128,140,170,.2)"><button class="btn2" @click="cqReset()">Reset Filter</button><button class="btn" @click="cq.fopen=false">Terapkan</button></div>
+              </div>
+            </div>
           </div>
           <div class="glass p-2 overflow-x-auto">
             <table class="tbl"><thead><tr><th>Customer</th><th>Status</th><th>Grade</th><th>Pipeline</th><th>Financial</th><th>Update terakhir</th></tr></thead><tbody>
@@ -1066,7 +1117,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
               <div class="flex justify-between items-center gap-2 flex-wrap mb-2"><p class="font-bold">History PO <span class="text-xs font-normal" style="color:var(--mut)" x-text="'· Total Nilai PO '+rpc(poSum(custPOs(cdata.ID)).tot)"></span></p><button class="btn" x-show="canManage(cdata)" @click="openPO(null,'',cdata.ID)"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('plus')"></svg> Tambah PO</button></div>
               <div class="flex gap-2 flex-wrap mb-2"><input type="month" class="inp w-auto" x-model="poFil.m" aria-label="Bulan PO terbit"><span class="chip c-ac cursor-pointer" x-show="poFil.prod" @click="poFil.prod=''" x-text="'Produk: '+((products.find(x=>x.ID===poFil.prod)||{}).Nama||'')+'  ✕'"></span><select class="inp w-auto" x-model="poFil.st" aria-label="Status PO"><option value="">Semua status</option><template x-for="x in PO_ST" :key="x"><option x-text="x"></option></template></select></div>
               <table class="tbl"><thead><tr><th>No</th><th>Tanggal</th><th>No. PO</th><th>Produk</th><th>Qty (KG)</th><th>Harga/KG</th><th>PPN</th><th>Total Nilai PO</th><th>Jadwal Kirim</th><th>Status</th><th></th></tr></thead><tbody>
-                <template x-for="(o,i) in poFilter(custPOs(cdata.ID))" :key="o.ID"><tr class="hv"><td x-text="i+1"></td><td class="whitespace-nowrap" x-text="fmtD(o.Tanggal)"></td><td class="font-semibold" x-text="o.NoPO||'–'"></td><td><button class="underline text-left" x-show="prodOf(o.ProdID)" @click="openProdPage(o.ProdID,'po')" x-text="prodOf(o.ProdID)?prodOf(o.ProdID).Nama:''"></button><span x-show="!prodOf(o.ProdID)" style="color:var(--mut)">(produk dihapus)</span></td><td x-text="nf(o.Qty)"></td><td x-text="rp(o.Harga)"></td><td x-text="rp(poCalc(o).ppn)"></td><td class="font-bold" x-text="rp(poCalc(o).tot)"></td><td class="whitespace-nowrap" x-text="o.Jadwal?fmtD(o.Jadwal):'–'"></td><td><span class="chip" :class="poCls(o.Status)" x-text="o.Status"></span></td><td class="whitespace-nowrap" x-show="canManage(cdata)"><button class="rbtn" style="width:30px;height:30px" @click="openPO(o)"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('edit')"></svg></button> <button class="rbtn" style="width:30px;height:30px;color:#ef4444" @click="delPO(o)"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('trash')"></svg></button></td></tr></template></tbody></table>
+                <template x-for="(o,i) in poFilter(custPOs(cdata.ID))" :key="o.ID"><tr class="hv"><td x-text="i+1"></td><td class="whitespace-nowrap" x-text="fmtD(o.Tanggal)"></td><td class="font-semibold" x-text="o.NoPO||'–'"></td><td><template x-for="(it,k) in poItems(o)" :key="k"><div class="text-sm leading-snug"><button class="underline text-left font-semibold" @click="openProdPage(it.ProdID,'po')" x-text="it.nama"></button> <span class="text-xs" style="color:var(--mut)" x-text="nf(it.Qty)+' KG × '+rp(it.Harga)+' = '+rp(it.sub)"></span></div></template></td><td x-text="nf(o.Qty)"></td><td x-text="rp(o.Harga)"></td><td x-text="rp(poCalc(o).ppn)"></td><td class="font-bold" x-text="rp(poCalc(o).tot)"></td><td class="whitespace-nowrap" x-text="o.Jadwal?fmtD(o.Jadwal):'–'"></td><td><span class="chip" :class="poCls(o.Status)" x-text="o.Status"></span></td><td class="whitespace-nowrap" x-show="canManage(cdata)"><button class="rbtn" style="width:30px;height:30px" @click="openPO(o)"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('edit')"></svg></button> <button class="rbtn" style="width:30px;height:30px;color:#ef4444" @click="delPO(o)"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('trash')"></svg></button></td></tr></template></tbody></table>
               <p class="text-sm py-4 text-center" style="color:var(--mut)" x-show="!custPOs(cdata.ID).length">Belum ada PO untuk customer ini.</p></div>
             <div class="grid lg:grid-cols-2 gap-4">
               <div class="glass p-4 space-y-2 text-sm"><p class="font-bold">Info</p>
@@ -1119,7 +1170,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
           <div class="flex gap-2 flex-wrap mb-4">
             <div class="relative flex-1 min-w-[200px]"><input class="inp" data-pm-search style="padding-left:2.2rem" placeholder="Cari produk / principal / origin…" x-model="pv.q" x-init="pmWatch($el)"><svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style="color:var(--mut)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('search')"></svg></div>
             <select class="inp w-auto" x-model="pv.prin"><option value="">Semua principal</option><template x-for="x in uniq('Principal')" :key="x"><option x-text="x"></option></template></select>
-            <select class="inp w-auto" x-model="pv.orig"><option value="">Semua origin</option><template x-for="x in uniq('Origin')" :key="x"><option x-text="x"></option></template></select>
+            <select class="inp w-auto" x-model="pv.orig"><option value="">Semua origin</option><template x-for="x in uniq('Origin')" :key="x"><option x-text="x"></option></template></select><select class="inp w-auto" x-model="pv.kat" aria-label="Filter kategori"><option value="">Semua Kategori</option><template x-for="x in uniq('Kategori')" :key="x"><option x-text="x"></option></template></select>
           </div>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <template x-for="p in prodList" :key="p.ID">
@@ -1141,7 +1192,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
             <div class="sticky top-[72px] z-30 pm-sticky py-2 flex gap-2 flex-wrap items-center mb-3">
               <button class="btn2" @click="pv.id=''"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('chevL')"></svg> Semua produk</button>
               <button class="btn2" :class="pv.tab==='batch'?'c-ac':''" @click="pv.tab='batch'">Detail Produk &amp; Batch</button>
-              <button class="btn2" :class="pv.tab==='po'?'c-ac':''" @click="pv.tab='po'">History PO</button>
+              
             </div>
             <div class="grid lg:grid-cols-[280px_minmax(0,1fr)] gap-4">
               <div x-show="pv.tab==='po'" class="space-y-2 lg:max-h-[70vh] lg:overflow-auto">
@@ -1223,7 +1274,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
           <h2 class="text-xl font-extrabold">Pipeline</h2>
           <div class="flex gap-2 flex-wrap">
             <select class="inp w-auto" x-show="team.length>1" x-model="ownerSel"><option value="ALL">Semua sales</option><template x-for="t in team" :key="t.ini"><option :value="t.ini" x-text="t.name"></option></template></select>
-            <button class="btn" @click="pipeOpenF()">+ Peluang</button>
+            <button class="btn2" @click="archF.open=true">Arsip</button><button class="btn" @click="pipeOpenF()">+ Peluang</button>
           </div>
         </div>
         <div class="glass p-3">
@@ -1234,17 +1285,17 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
                 <p class="text-[11px] px-1 pb-2" style="color:var(--mut)" x-text="rpc(pipeStageSum(t))"></p>
                 <div class="space-y-2 overflow-y-auto pr-1" style="max-height:calc(5 * 150px)">
                   <template x-for="p in pipeCards(t)" :key="p.ID">
-                    <div class="solid p-2.5 text-sm cursor-grab" :draggable="canEdit(p.Owner)?'true':'false'" @dragstart="if(canEdit(p.Owner))pdrag=p.ID" @dragend="pdrag=''" :class="pdrag===p.ID?'opacity-50':''">
-                      <span class="chip" :class="p.Tipe==='NPD'?'c-wr':'c-ac'" x-text="p.Tipe||'NPD'"></span>
+                    <div class="solid p-2.5 text-sm cursor-grab pipe-card" :draggable="canEdit(p.Owner)?'true':'false'" @dragstart="if(canEdit(p.Owner))pdrag=p.ID" @dragend="pdrag=''" :class="pdrag===p.ID?'opacity-50':''">
+                      <span class="text-[11px] font-bold tracking-wide" :class="p.Tipe==='NPD'?'text-amber-500':'text-indigo-500'" x-text="p.Tipe||'NPD'"></span>
                       <button class="text-left w-full mt-1" @click="pipeOpenF(p)">
-                        <p class="font-bold leading-snug" x-text="p.Judul"></p>
-                        <p class="text-xs truncate" style="color:var(--mut)" x-text="custName(p.CustID)"></p>
+                        <p class="font-normal leading-snug truncate" x-text="custName(p.CustID)"></p>
+                        <p class="text-sm font-semibold truncate" style="color:var(--tx)" x-text="p.Judul"></p>
                       </button>
-                      <p class="font-extrabold mt-1" x-text="'Rp '+nf(p.Nilai)"></p>
-                      <p class="text-[11px] mt-1" style="color:var(--mut)" x-text="pipeAgeTxt(p)"></p>
-                      <p class="text-[11px]" style="color:var(--mut)" x-text="pipeTargetTxt(p)"></p>
+                      <p class="font-bold tabular-nums mt-1" x-text="'Rp '+nf(p.Nilai)"></p>
+                      <p class="text-[11px] mt-1" style="color:var(--mut)" x-text="daysSinceTxt(p)" style="font-variant-numeric:tabular-nums"></p>
+                      <p class="text-[11px]" style="color:var(--mut)" x-text="daysToTxt(p)" style="font-variant-numeric:tabular-nums"></p>
                       <div class="flex justify-end gap-1 mt-2" x-show="canEdit(p.Owner)">
-                        <button class="btn2" style="padding:.15rem .5rem" :disabled="PIPE_ST.indexOf(t)===0" @click="pipeShift(p,-1)" aria-label="Tahap sebelumnya">◀</button>
+                        <button class="ic-act" x-show="t==='Win'||t==='Lost'" @click="archivePipe(p,true)" aria-label="Arsipkan Peluang" title="Arsipkan Peluang"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg></button><button class="btn2" style="padding:.15rem .5rem" :disabled="PIPE_ST.indexOf(t)===0" @click="pipeShift(p,-1)" aria-label="Tahap sebelumnya">◀</button>
                         <button class="btn2" style="padding:.15rem .5rem" :disabled="PIPE_ST.indexOf(t)===PIPE_ST.length-1" @click="pipeShift(p,1)" aria-label="Tahap berikutnya">▶</button>
                       </div>
                     </div>
@@ -1256,23 +1307,35 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
           </div>
           <p class="text-[11px] mt-2" style="color:var(--mut)">Geser kartu antar kolom, atau pakai ◀ ▶ di kartu. Klik nama project untuk mengedit.</p>
         </div>
-        <div class="grid lg:grid-cols-2 gap-4 mt-4">
-          <div class="glass p-4">
+        <div class="grid lg:grid-cols-2 gap-4 mt-4 items-stretch">
+          <div class="glass p-4 flex flex-col">
             <p class="font-bold mb-1">Radar Pipeline</p>
             <p class="text-[11px] mb-2" style="color:var(--mut)">Total potential sales value (Rp) per tahap, Qualified sampai Win.</p>
-            <div class="radar-wrap" x-html="radarSvg()"></div>
+            <div class="radar-wrap flex-1 flex items-center justify-center" x-html="radarSvg(true)"></div>
           </div>
-          <div class="glass p-4">
-            <p class="font-bold mb-3">Next Action · H-3 Closing Date</p>
-            <div class="overflow-y-auto pr-1" style="max-height:300px">
-              <template x-for="p in pipeNext3()" :key="p.ID">
-                <button class="w-full text-left py-2 border-t flex gap-3 items-start" style="border-color:rgba(128,140,170,.2)" @click="pipeOpenF(p)">
-                  <span class="chip shrink-0" :class="pipeDays(p)<=1?'c-er':'c-wr'" x-text="pipeDays(p)===0?'Hari ini':pipeDays(p)+' hari'"></span>
-                  <span class="flex-1 min-w-0"><b class="block truncate" x-text="p.Judul"></b><span class="text-xs" style="color:var(--mut)" x-text="custName(p.CustID)+' · target '+fmtD(p.Target)"></span></span>
-                </button>
-              </template>
+          <div class="flex flex-col gap-4">
+            <div class="glass p-4 flex flex-col" style="max-height:260px">
+              <p class="font-bold">Follow Up / Next Action</p>
+              <p class="text-[11px] mb-2" style="color:var(--mut)">H-3 target closing date</p>
+              <div class="overflow-y-auto pr-1 flex-1 min-h-0">
+                <template x-for="p in pipeNext3()" :key="p.ID">
+                  <button class="w-full text-left py-2 border-t flex gap-3 items-start" style="border-color:rgba(128,140,170,.2)" @click="pipeOpenF(p)">
+                    <span class="chip shrink-0" :class="pipeDays(p)<=1?'c-er':'c-wr'" x-text="pipeDays(p)===0?'Hari ini':pipeDays(p)+' hari'"></span>
+                    <span class="flex-1 min-w-0"><b class="block truncate" x-text="p.Judul"></b><span class="text-xs" style="color:var(--mut)" x-text="custName(p.CustID)+' · target '+fmtD(p.Target)"></span></span>
+                  </button>
+                </template>
+              </div>
+              <p class="text-sm py-4 text-center" style="color:var(--mut)" x-show="!pipeNext3().length">Tidak ada target closing dalam 3 hari ke depan.</p>
             </div>
-            <p class="text-sm py-6 text-center" style="color:var(--mut)" x-show="!pipeNext3().length">Tidak ada target closing dalam 3 hari ke depan.</p>
+            <div class="glass p-4 flex-1">
+              <p class="text-[11px] font-semibold uppercase tracking-wide" style="color:var(--mut)">Estimated Potential Sales Value / Total Pipeline</p>
+              <p class="text-2xl font-extrabold tabular-nums mt-1" x-text="rp(pipeFc().total)"></p>
+              <div class="mt-3 space-y-2 text-sm tabular-nums">
+                <div class="flex justify-between gap-3"><span style="color:var(--mut)">Commit (Negotiation)</span><b x-text="rp(pipeFc().commit)"></b></div>
+                <div class="flex justify-between gap-3"><span style="color:var(--mut)">Best Case (Sample – Quotation)</span><b x-text="rp(pipeFc().best)"></b></div>
+                <div class="flex justify-between gap-3"><span style="color:var(--mut)">Pipeline (Lead – Qualified)</span><b x-text="rp(pipeFc().pipe)"></b></div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1282,7 +1345,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
         <div class="flex items-start justify-between gap-3 flex-wrap mb-3">
           <div>
             <h2 class="text-xl font-extrabold">Activity Report</h2>
-            <p class="text-xs" style="color:var(--mut)">Tahun fiskal Jul W1 – Jun W52 · minggu ini: <b style="color:var(--tx)" x-text="'Week-'+wkCur()"></b></p>
+            <p class="text-xs" style="color:var(--mut)">FY <b style="color:var(--tx)" x-text="fyLabel()"></b>, Kuartal <b style="color:var(--tx)" x-text="qtrLabel()"></b>, <b style="color:var(--tx)" x-text="'Week-'+wkCur()"></b></p>
           </div>
           <select class="inp w-auto" x-show="team.length>1" x-model="ownerSel"><option value="ALL">Semua sales</option><template x-for="t in team" :key="t.ini"><option :value="t.ini" x-text="t.name"></option></template></select>
         </div>
@@ -1312,23 +1375,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
           <p class="text-[11px] mt-2" style="color:var(--mut)">Geser ke samping untuk melihat minggu lain. Maksimal 4 kartu terlihat per minggu, sisanya digulir.</p>
         
 
-        <div class="px-4 pb-4 pt-2 border-t" style="border-color:rgba(15,23,42,.08)">
-          <p class="font-bold mb-1">Planning / Follow Up Minggu Depan
-            <span class="text-xs font-normal" style="color:var(--mut)" x-text="'(Week-'+nextWk()+' · '+fmtD(wkBounds(nextWk()).s)+' – '+fmtD(wkBounds(nextWk()).e)+')'"></span></p>
-          <p class="text-[11px] mb-2" style="color:var(--mut)">Diambil dari kolom Follow Up Berikutnya pada setiap kegiatan.</p>
-          <div class="overflow-y-auto pr-1" style="max-height:260px">
-            <template x-for="u in wkNextFU()" :key="u.ID">
-              <div class="flex items-center gap-3 py-2 border-t text-sm flex-wrap" style="border-color:rgba(128,140,170,.2)">
-                <span class="w-5 h-5 rounded border-2 shrink-0" style="border-color:var(--ac)"></span>
-                <span class="w-24 shrink-0 text-xs" style="color:var(--mut)" x-text="fmtD(u.FollowUpBerikutnya)"></span>
-                <button class="font-bold text-left" @click="tab='customer';cd=u.CustID" x-text="custName(u.CustID)"></button>
-                <span class="flex-1 min-w-[120px] truncate text-xs" style="color:var(--mut)" x-text="u.Catatan||''"></span>
-              </div>
-            </template>
-            <p class="text-sm py-5 text-center" style="color:var(--mut)" x-show="!wkNextFU().length">Belum ada follow up untuk minggu depan.</p>
-          </div>
         </div>
-      </div>
       </section>
 
       <!-- ===== TIM ===== -->
@@ -1385,10 +1432,10 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
   <template x-if="pm.open"><div class="modal-bg"><div class="modal solid" style="max-width:720px">
     <div class="flex justify-between items-center mb-3"><h3 class="text-lg font-bold" x-text="pm.i>=0?'Edit Produk / Lead':'Produk / Lead Baru'"></h3><button class="rbtn" @click="pm.open=false"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('x')"></svg></button></div>
     <div class="grid sm:grid-cols-6 gap-3">
-      <label class="sm:col-span-3 lb">Nama produk *<input class="inp" x-model="pm.f.nama" maxlength="100"></label>
+      <label class="sm:col-span-3 lb">Nama produk *<input class="inp" list="pmProdList" x-model="pm.f.nama" maxlength="100" placeholder="Pilih dari katalog atau ketik baru" autocomplete="off"><datalist id="pmProdList"><template x-for="p in prodsAZ()" :key="p.ID"><option :value="p.Nama"></option></template></datalist></label>
       <label class="sm:col-span-3 lb">Kode / spesifikasi<input class="inp" x-model="pm.f.kode" maxlength="100"></label>
       <label class="sm:col-span-2 lb">Kemasan<input class="inp" x-model="pm.f.kemasan" maxlength="60"></label>
-      <label class="sm:col-span-4 lb">Fungsi<input class="inp" x-model="pm.f.fungsi" maxlength="120"></label>
+      <label class="sm:col-span-4 lb">Fungsi <span class="text-[11px] font-normal" style="color:var(--mut)">(deskripsi teks bebas, khusus customer ini)</span><input class="inp" x-model="pm.f.fungsi" maxlength="120" placeholder="mis. pengental, antioksidan"></label>
       <label class="sm:col-span-2 lb">Harga existing<input class="inp" inputmode="numeric" :value="pm.f.harga?nf(pm.f.harga):''" @change="pm.f.harga=toNum($event.target.value);$event.target.value=pm.f.harga?nf(pm.f.harga):''"></label>
       <label class="sm:col-span-2 lb">Mata uang<select class="inp" x-model="pm.f.mata"><option>IDR</option><option>USD</option></select></label>
       <label class="sm:col-span-2 lb">Qty / bulan<input class="inp" inputmode="numeric" :value="pm.f.qty?nf(pm.f.qty):''" @change="pm.f.qty=toNum($event.target.value);$event.target.value=pm.f.qty?nf(pm.f.qty):''"></label>
@@ -1406,7 +1453,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
     <div class="flex justify-end gap-2 mt-4"><button class="btn2" @click="qa.open=false">Batal</button><button class="btn" :disabled="loading" @click="qaSave()"><span x-show="loading" class="spin" aria-hidden="true"></span><span x-show="!loading">Simpan</span><span x-show="loading">Menyimpan…</span></button></div>
   </div></div></template>
 
-  <template x-if="quo.open"><div class="modal-bg"><div class="modal solid" style="max-width:1000px;max-height:92vh;overflow:auto">
+  <datalist id="prodListAZ"><template x-for="p in prodsAZ()" :key="p.ID"><option :value="p.Nama"></option></template></datalist><template x-if="quo.open"><div class="modal-bg"><div class="modal solid" style="max-width:1000px;max-height:92vh;overflow:auto">
     <div class="flex justify-between items-center mb-3"><h3 class="text-lg font-bold" x-text="quo.f.ID?'Edit Quotation':'Quotation Baru'"></h3><button class="rbtn" @click="quo.open=false"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('x')"></svg></button></div>
     <p class="font-bold text-sm mb-2">1. Data Quotation</p>
     <div class="grid sm:grid-cols-6 gap-3">
@@ -1420,7 +1467,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
     <div class="flex justify-between items-center mt-5 mb-2"><p class="font-bold text-sm">2. Daftar Item</p><div class="flex gap-2"><button class="btn2" @click="quoAddRows(1)">+1 baris</button><button class="btn2" @click="quoAddRows(5)">+5 baris</button></div></div>
     <div class="grid gap-2 mb-1 text-[11px] font-bold" style="grid-template-columns:1.4fr 1fr 78px 1fr 78px 1fr 1.2fr 36px;color:var(--mut)"><span>Nama Item</span><span>Quote Price</span><span>Mata uang</span><span>COGS</span><span>Mata uang</span><span>Margin</span><span>Remarks</span><span></span></div>
     <template x-for="(it,i) in quo.f.Items" :key="i"><div class="grid gap-2 mb-2 items-center" style="grid-template-columns:1.4fr 1fr 78px 1fr 78px 1fr 1.2fr 36px">
-      <input class="inp" placeholder="Nama item" x-model="it.nama" maxlength="150">
+      <input class="inp" list="prodListAZ" placeholder="Pilih produk atau ketik baru" x-model="it.nama" maxlength="150" autocomplete="off">
       <input class="inp" placeholder="0" inputmode="numeric" :value="it.quote?nf(it.quote):''" @change="it.quote=toNum($event.target.value);$event.target.value=it.quote?nf(it.quote):''">
       <select class="inp" x-model="it.qcur"><option>IDR</option><option>USD</option></select>
       <input class="inp" placeholder="0" inputmode="numeric" :value="it.cogs?nf(it.cogs):''" @change="it.cogs=toNum($event.target.value);$event.target.value=it.cogs?nf(it.cogs):''">
@@ -1435,7 +1482,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
   <template x-if="inqMod.open"><div class="modal-bg"><div class="modal solid" style="max-width:460px">
     <h3 class="text-lg font-bold mb-3">Tambah Produk</h3>
     <label class="lb">Nama produk<input class="inp" x-model="inqMod.nama" maxlength="120"></label>
-    <label class="lb mt-3">Kategori (bebas diisi)<input class="inp" list="inqCatList" x-model="inqMod.kat" maxlength="40" placeholder="Uncategorized"></label>
+    <label class="lb mt-3">Fungsi (bebas diisi)<input class="inp" list="inqCatList" x-model="inqMod.kat" maxlength="40" placeholder="Uncategorized"></label>
     <div class="flex justify-end gap-2 mt-4"><button class="btn2" @click="inqMod.open=false">Batal</button><button class="btn" :disabled="loading" @click="inqAdd()">Tambah</button></div>
   </div></div></template>
 
@@ -1495,7 +1542,21 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
 <button class="pm-fab" x-show="tab==='product'&&!pv.id" x-cloak aria-label="Cari Produk" title="Cari Produk" @click="pmFocusSearch()">
   <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
 </button>
-<!-- ===== MODAL: INPUT DATA ===== -->
+<template x-if="archF.open"><div class="modal-bg" @click.self="archF.open=false"><div class="modal solid" style="max-width:720px">
+    <div class="flex justify-between items-center mb-3"><h3 class="text-lg font-bold">Arsip Peluang Win &amp; Lost</h3><button class="rbtn" @click="archF.open=false"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('x')"></svg></button></div>
+    <input class="inp mb-3" placeholder="Cari produk atau customer…" x-model="archF.q">
+    <div class="space-y-2 overflow-y-auto pr-1" style="max-height:60vh">
+      <template x-for="p in archList()" :key="p.ID"><div class="solid p-3 flex items-center gap-3">
+        <div class="flex-1 min-w-0"><p class="font-bold truncate" x-text="custName(p.CustID)"></p><p class="text-xs truncate" style="color:var(--mut)" x-text="p.Judul"></p></div>
+        <span class="chip" :class="p.Tahap==='Win'?'c-ok':'c-er'" x-text="p.Tahap"></span>
+        <span class="text-sm font-bold tabular-nums" x-text="'Rp '+nf(p.Nilai)"></span>
+        <button class="btn2" x-show="canEdit(p.Owner)" @click="archivePipe(p,false)">Pulihkan</button>
+      </div></template>
+      <p class="text-sm py-6 text-center" style="color:var(--mut)" x-show="!archList().length">Belum ada peluang yang diarsipkan.</p>
+    </div>
+  </div></div></template>
+
+  <!-- ===== MODAL: INPUT DATA ===== -->
   <template x-if="inp.open">
     <div class="modal-bg" @click.self="inp.open=false"><div class="modal solid" style="max-width:760px;display:flex;flex-direction:column;max-height:85vh">
       <div class="flex justify-between items-center mb-3"><h3 class="text-lg font-bold">Input data</h3><button class="rbtn" @click="inp.open=false"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('x')"></svg></button></div>
@@ -1518,43 +1579,60 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
 
   <template x-if="prodF.open"><div class="modal-bg" @click.self="prodF.open=false"><div class="modal solid" style="max-width:640px">
     <div class="flex justify-between items-center mb-3"><h3 class="text-lg font-bold" x-text="prodF.f.ID?'Edit Produk':'Produk Baru'"></h3><button class="rbtn" @click="prodF.open=false"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('x')"></svg></button></div>
-    <div class="grid sm:grid-cols-2 gap-3"><label class="lb sm:col-span-2">Nama produk *<input class="inp" x-model="prodF.f.Nama" maxlength="120"></label><label class="lb">Principal<input class="inp" x-model="prodF.f.Principal" maxlength="100" placeholder="nama principal"></label><label class="lb">Origin<input class="inp" x-model="prodF.f.Origin" maxlength="80" placeholder="mis. China"></label><label class="lb sm:col-span-1">Berat kemasan (KG) *<input class="inp" inputmode="decimal" x-model="prodF.f.PackWeightKg" placeholder="mis. 25"></label>
+    <div class="grid sm:grid-cols-2 gap-3"><label class="lb sm:col-span-2">Nama produk *<input class="inp" x-model="prodF.f.Nama" maxlength="120"></label><label class="lb">Principal<input class="inp" x-model="prodF.f.Principal" maxlength="100" placeholder="nama principal"></label><label class="lb">Origin<input class="inp" x-model="prodF.f.Origin" maxlength="80" placeholder="mis. China"></label><div class="lb sm:col-span-2">Kategori<div class="grid grid-cols-3 gap-2 mt-2"><template x-for="x in ['Industrial','Consumer','F&amp;F']" :key="x"><button type="button" class="choice" :class="prodF.f.Kategori===x?'choice-on':''" @click="prodF.f.Kategori=x" x-text="x"></button></template></div></div><label class="lb sm:col-span-1">Berat kemasan (KG) *<input class="inp" inputmode="decimal" x-model="prodF.f.PackWeightKg" placeholder="mis. 25"></label>
       <label class="lb sm:col-span-1">Jenis kemasan *<select class="inp" x-model="prodF.f.PackType"><option value="">— pilih —</option><template x-for="x in PACK_T" :key="x"><option :value="x" x-text="x"></option></template></select></label></div>
     <div class="flex justify-between gap-2 mt-4"><span class="flex gap-2 ml-auto"><button class="btn2" @click="prodF.open=false">Batal</button><button class="btn" :disabled="loading" @click="saveProd()"><span x-show="loading" class="spin" aria-hidden="true"></span><span x-show="!loading">Simpan</span><span x-show="loading">Menyimpan…</span></button></span></div>
   </div></div></template>
   <template x-if="batF.open"><div class="modal-bg" @click.self="batF.open=false"><div class="modal solid" style="max-width:640px">
     <div class="flex justify-between items-center mb-3"><h3 class="text-lg font-bold" x-text="batF.f.ID?'Edit Batch':'Batch Baru'"></h3><button class="rbtn" @click="batF.open=false"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('x')"></svg></button></div>
-    <div class="grid sm:grid-cols-2 gap-3"><label class="lb">Batchcode *<input class="inp" x-model="batF.f.Batchcode" maxlength="60"></label><label class="lb">COGS (Rp/KG)<input class="inp" inputmode="numeric" x-model="batF.f.COGS" @blur="batF.f.COGS=nf(toNum(batF.f.COGS))"></label><label class="lb">Expired date<input type="date" class="inp" x-model="batF.f.Expired"></label><label class="lb">Status<select class="inp" x-model="batF.f.Status"><template x-for="x in BATCH_ST" :key="x"><option x-text="x"></option></template></select></label></div>
+    <div class="grid sm:grid-cols-2 gap-3"><label class="lb">Batchcode *<input class="inp" x-model="batF.f.Batchcode" maxlength="60"></label><label class="lb">COGS (Rp/KG)<input class="inp" inputmode="numeric" x-model="batF.f.COGS" @blur="batF.f.COGS=nf(toNum(batF.f.COGS))"></label><label class="lb">Expired date<input type="date" class="inp" x-model="batF.f.Expired"></label><label class="lb">Status<select class="inp" :value="batStSelect()" @change="batSetSt($event.target.value)"><template x-for="x in BATCH_ST" :key="x"><option x-text="x" :value="x"></option></template></select><input class="inp mt-1" x-show="batStSelect()==='Lainnya'" x-model="batF.f.Status" maxlength="60" placeholder="Tulis status manual"></label></div>
     <div class="flex justify-between gap-2 mt-4"><span class="flex gap-2 ml-auto"><button class="btn2" @click="batF.open=false">Batal</button><button class="btn" :disabled="loading" @click="saveBat()"><span x-show="loading" class="spin" aria-hidden="true"></span><span x-show="!loading">Simpan</span><span x-show="loading">Menyimpan…</span></button></span></div>
   </div></div></template>
   <template x-if="poF.open"><div class="modal-bg" @click.self="poF.open=false"><div class="modal solid" style="max-width:640px">
     <div class="flex justify-between items-center mb-3"><h3 class="text-lg font-bold" x-text="poF.f.ID?'Edit PO Customer':'Tambah PO Customer'"></h3><button class="rbtn" @click="poF.open=false"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('x')"></svg></button></div>
-    <div class="grid sm:grid-cols-2 gap-3">
-      <label class="lb">Produk *<select class="inp" x-model="poF.f.ProdID"><option value="">— pilih —</option><template x-for="x in products" :key="x.ID"><option :value="x.ID" x-text="x.Nama+(x.Principal?' · '+x.Principal:'')"></option></template></select></label>
-      <label class="lb">Customer *<select class="inp" x-model="poF.f.CustID"><option value="">— pilih —</option><template x-for="c in planCusts" :key="c.ID"><option :value="c.ID" x-text="cn(c)"></option></template></select></label>
-      <label class="lb">Tanggal PO *<input type="date" class="inp" x-model="poF.f.Tanggal"></label><label class="lb">No. PO<input class="inp" x-model="poF.f.NoPO" maxlength="50"></label>
-      <label class="lb">Qty (KG) *<input class="inp" inputmode="decimal" x-model="poF.f.Qty"></label><label class="lb">Harga jual / KG (Rp) *<input class="inp" inputmode="numeric" x-model="poF.f.Harga" @blur="poF.f.Harga=nf(toNum(poF.f.Harga))"></label>
-      <label class="lb">PPN<select class="inp" x-model="poF.f.PPN"><option value="Exclude">Exclude (harga belum termasuk PPN 11%)</option><option value="Include">Include (harga sudah termasuk PPN 11%)</option></select></label><label class="lb">Jadwal kirim<input type="date" class="inp" x-model="poF.f.Jadwal"></label>
-      <label class="lb sm:col-span-2">Status<select class="inp" x-model="poF.f.Status"><template x-for="x in PO_ST" :key="x"><option x-text="x"></option></template></select></label></div>
-    <div class="neu p-3 mt-3 grid grid-cols-3 gap-2 text-center text-sm"><div><p class="text-[11px]" style="color:var(--mut)">Sebelum PPN</p><b x-text="rp(poPrev.dpp)"></b></div><div><p class="text-[11px]" style="color:var(--mut)">PPN 11%</p><b x-text="rp(poPrev.ppn)"></b></div><div><p class="text-[11px]" style="color:var(--mut)">Total Nilai PO</p><b style="color:var(--ac)" x-text="rp(poPrev.tot)"></b></div></div>
-    <p class="text-[11px] mt-2" style="color:var(--mut)">Jadwal kirim otomatis muncul di kalender dashboard.</p>
+    <div class="grid sm:grid-cols-2 gap-3" x-init="if(!Array.isArray(poF.f.Items))poF.f.Items=[{ProdID:poF.f.ProdID||'',Qty:poF.f.Qty||'',Harga:poF.f.Harga||''}];if(!PO_ST.includes(poF.f.Status))poF.f.Status=PO_ST[0];if(!poF.f.PPN)poF.f.PPN='Exclude'">
+        <label class="lb">Customer *<select class="inp" x-model="poF.f.CustID"><option value="">— pilih —</option><template x-for="c in planCusts" :key="c.ID"><option :value="c.ID" x-text="cn(c)"></option></template></select></label>
+        <label class="lb">Tanggal PO *<input type="date" class="inp" x-model="poF.f.Tanggal"></label>
+        <label class="lb sm:col-span-2">No. PO *<input class="inp" x-model="poF.f.NoPO" maxlength="50"></label>
+        <div class="sm:col-span-2 lb">Item / Produk *
+          <div class="mt-2 space-y-2">
+            <template x-for="(it,i) in poF.f.Items" :key="i">
+              <div class="grid gap-2 items-center" style="grid-template-columns:minmax(0,1.6fr) 110px 150px 36px">
+                <select class="inp" x-model="it.ProdID"><option value="">— pilih produk —</option><template x-for="x in prodsAZ()" :key="x.ID"><option :value="x.ID" x-text="x.Nama+(x.Principal?' · '+x.Principal:'')"></option></template></select>
+                <input class="inp" inputmode="decimal" placeholder="Qty (KG)" :value="it.Qty" @input="it.Qty=$event.target.value">
+                <input class="inp" inputmode="numeric" placeholder="Harga/KG (Rp)" :value="it.Harga" @input="it.Harga=$event.target.value" @blur="it.Harga=nf(toNum(it.Harga))">
+                <button type="button" class="rbtn" style="width:36px;height:36px" :disabled="poF.f.Items.length<2" @click="poF.f.Items.splice(i,1)" aria-label="Hapus item"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" x-html="ic('x')"></svg></button>
+              </div>
+            </template>
+            <button type="button" class="chip c-ac cursor-pointer" @click="poF.f.Items.push({ProdID:'',Qty:'',Harga:''})">+ tambah produk</button>
+          </div>
+        </div>
+        <div class="sm:col-span-2 flex items-center gap-3 text-sm"><span class="lb" style="margin:0">Pajak Pertambahan Nilai (PPN 11%) *</span>
+          <span :style="poF.f.PPN!=='Include'?'color:var(--tx);font-weight:700':'color:var(--mut)'">Exclude</span>
+          <button type="button" role="switch" :aria-checked="poF.f.PPN==='Include'" class="sw" :class="poF.f.PPN==='Include'?'sw-on':''" @click="poF.f.PPN=poF.f.PPN==='Include'?'Exclude':'Include'" aria-label="Include PPN"><span class="sw-knob"></span></button>
+          <span :style="poF.f.PPN==='Include'?'color:var(--tx);font-weight:700':'color:var(--mut)'">Include</span></div>
+        <label class="lb">Status<select class="inp" x-model="poF.f.Status"><template x-for="x in PO_ST" :key="x"><option :value="x" x-text="x"></option></template></select></label>
+        <label class="lb" title="Jadwal kirim akan ditambahkan di kalender">Jadwal kirim <span class="text-[11px] font-normal" style="color:var(--mut)">ⓘ</span><input type="date" class="inp" x-model="poF.f.Jadwal" title="Jadwal kirim akan ditambahkan di kalender"></label>
+      </div>
+      <div class="neu p-3 mt-3 grid grid-cols-3 gap-2 text-center text-sm"><div><p class="text-[11px]" style="color:var(--mut)">Sebelum PPN</p><b class="tabular-nums" x-text="rp(poPrev.dpp)"></b></div><div><p class="text-[11px]" style="color:var(--mut)">PPN 11%</p><b class="tabular-nums" x-text="rp(poPrev.ppn)"></b></div><div><p class="text-[11px]" style="color:var(--mut)">Total Nilai PO</p><b class="tabular-nums" style="color:var(--ac)" x-text="rp(poPrev.tot)"></b></div></div>
+      <p class="text-[11px] mt-2" style="color:var(--mut)">Jadwal kirim akan ditambahkan di kalender.</p>
     <div class="flex justify-between gap-2 mt-4"><span class="flex gap-2 ml-auto"><button class="btn2" @click="poF.open=false">Batal</button><button class="btn" :disabled="loading" @click="savePO()"><span x-show="loading" class="spin" aria-hidden="true"></span><span x-show="!loading">Simpan</span><span x-show="loading">Menyimpan…</span></button></span></div>
   </div></div></template>
   <template x-if="pipF.open"><div class="modal-bg" @click.self="pipF.open=false"><div class="modal solid" style="max-width:680px">
     <div class="flex justify-between items-center mb-3"><h3 class="text-lg font-bold" x-text="pipF.f.ID?'Edit Peluang':'Peluang Baru'"></h3><button class="rbtn" @click="pipF.open=false"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('x')"></svg></button></div>
     <div class="grid sm:grid-cols-6 gap-3">
-      <label class="lb sm:col-span-4">Nama produk *<input class="inp" list="pipProdList" x-model="pipF.f.Pilih" placeholder="Ketik untuk mencari produk…" maxlength="120"></label>
-      <datalist id="pipProdList"><template x-for="x in products" :key="x.ID"><option :value="x.Nama"></option></template><option value="OTHERS"></option></datalist>
-      <div class="lb sm:col-span-2">Tipe<div class="flex gap-3 mt-2 text-sm"><label class="flex items-center gap-1"><input type="radio" value="NPD" x-model="pipF.f.Tipe"> NPD</label><label class="flex items-center gap-1"><input type="radio" value="Existing" x-model="pipF.f.Tipe"> Existing</label></div></div>
+      <label class="lb sm:col-span-3">Nama Customer *<select class="inp" x-model="pipF.f.CustID"><option value="">— pilih —</option><template x-for="c in planCusts" :key="c.ID"><option :value="c.ID" x-text="cn(c)"></option></template></select></label><label class="lb sm:col-span-3">Nama produk *<input class="inp" list="pipProdList" x-model="pipF.f.Pilih" placeholder="Ketik untuk mencari produk…" maxlength="120"></label>
+      <datalist id="pipProdList"><template x-for="x in prodsAZ()" :key="x.ID"><option :value="x.Nama"></option></template><option value="OTHERS"></option></datalist>
+      <div class="lb sm:col-span-6">Peluang<div class="grid grid-cols-2 gap-2 mt-2"><button type="button" class="choice" :class="pipF.f.Tipe!=='Existing'?'choice-on':''" @click="pipF.f.Tipe='NPD'">New Project Development (NPD)</button><button type="button" class="choice" :class="pipF.f.Tipe==='Existing'?'choice-on':''" @click="pipF.f.Tipe='Existing'">Alternative/Existing Product</button></div></div>
       <label class="lb sm:col-span-6" x-show="pipF.f.Pilih==='OTHERS'">Nama produk (manual)<input class="inp" x-model="pipF.f.Manual" maxlength="120" placeholder="Tulis nama produk"></label>
-      <label class="lb sm:col-span-3">Customer *<select class="inp" x-model="pipF.f.CustID"><option value="">— pilih —</option><template x-for="c in planCusts" :key="c.ID"><option :value="c.ID" x-text="cn(c)"></option></template></select></label>
-      <label class="lb sm:col-span-3">Tahap<select class="inp" x-model="pipF.f.Tahap"><template x-for="x in PIPE_ST" :key="x"><option :value="x" x-text="x+' ('+PW_ST[x]+'%)'"></option></template></select></label>
-      <label class="lb sm:col-span-2">Potential sales qty (kg)<input class="inp" inputmode="numeric" :value="pipF.f.QtyKg?nf(pipF.f.QtyKg):''" @change="pipF.f.QtyKg=toNum($event.target.value);$event.target.value=pipF.f.QtyKg?nf(pipF.f.QtyKg):''"></label>
-      <label class="lb sm:col-span-2">Selling price/kg (Rp)<input class="inp" inputmode="numeric" :value="pipF.f.HargaPerKg?nf(pipF.f.HargaPerKg):''" @change="pipF.f.HargaPerKg=toNum($event.target.value);$event.target.value=pipF.f.HargaPerKg?nf(pipF.f.HargaPerKg):''"></label>
-      <div class="lb sm:col-span-2">Potential sales value (Rp)<div class="inp font-bold" style="background:transparent" x-text="'Rp '+nf(pipeCalc())"></div></div>
-      <label class="lb sm:col-span-2">Tanggal project mulai *<input type="date" class="inp" x-model="pipF.f.ProjectMulai"></label>
-      <label class="lb sm:col-span-2">Target closed date<input type="date" class="inp" x-model="pipF.f.Target"></label>
-      <label class="lb sm:col-span-2">Next action<input class="inp" x-model="pipF.f.NextAction" maxlength="200" placeholder="mis. kirim sample"></label>
+      
+      <div class="lb sm:col-span-6">Tahap Status<div class="pipe-stage-row flex gap-1.5 mt-2 overflow-x-auto pb-1"><template x-for="x in PIPE_ST" :key="x"><button type="button" class="choice choice-tiny" :class="pipF.f.Tahap===x?'choice-on':''" @click="pipF.f.Tahap=x"><b x-text="x"></b><span class="block text-[11px] tabular-nums" x-text="PW_ST[x]+'%'"></span></button></template></div></div>
+      <label class="lb sm:col-span-2">Potential Sales Quantity (KG)<input class="inp" inputmode="numeric" :value="pipF.f.QtyKg?nf(pipF.f.QtyKg):''" @change="pipF.f.QtyKg=toNum($event.target.value);$event.target.value=pipF.f.QtyKg?nf(pipF.f.QtyKg):''"></label>
+      <label class="lb sm:col-span-2">Selling Price (Rp/KG)<input class="inp" inputmode="numeric" :value="pipF.f.HargaPerKg?nf(pipF.f.HargaPerKg):''" @change="pipF.f.HargaPerKg=toNum($event.target.value);$event.target.value=pipF.f.HargaPerKg?nf(pipF.f.HargaPerKg):''"></label>
+      <div class="lb sm:col-span-2">Potential Sales Value (Rp)<div class="inp font-bold" style="background:transparent" x-text="'Rp '+nf(pipeCalc())"></div></div>
+      <label class="lb sm:col-span-2">Date Started *<input type="date" class="inp" x-model="pipF.f.ProjectMulai"></label>
+      <label class="lb sm:col-span-2">Date Closed (Target)<input type="date" class="inp" x-model="pipF.f.Target"></label>
+      <label class="lb sm:col-span-6">Remarks<textarea class="inp" rows="2" x-model="pipF.f.Remarks" maxlength="300" placeholder="Catatan singkat peluang"></textarea></label>
     </div>
     <div class="flex justify-between gap-2 mt-4"><button class="ic-act ic-del" title="Hapus" aria-label="Hapus" x-show="pipF.f.ID" @click="delPipe(pipF.f)"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" x-html="ic('trash')"></svg></button><span class="flex gap-2 ml-auto"><button class="btn2" @click="pipF.open=false">Batal</button><button class="btn" :disabled="loading" @click="pipeSaveF()"><span x-show="loading" class="spin" aria-hidden="true"></span><span x-show="!loading">Simpan</span><span x-show="loading">Menyimpan…</span></button></span></div>
   </div></div></template>
@@ -1571,9 +1649,9 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
 <div class="flex items-center gap-2 mt-5 mb-2"><span class="w-7 h-7 rounded-lg grid place-items-center" style="background:#EEF2FF;color:#4338CA"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg></span><span class="font-bold text-sm">Identitas Customer</span></div>      <div class="grid sm:grid-cols-6 gap-3">
         <label class="sm:col-span-2 lb">Badan usaha<select class="inp" x-model="cf.Badan"><option>PT</option><option>CV</option><option>Perorangan</option></select></label>
         <label class="sm:col-span-4 lb">Nama customer *<input class="inp" style="text-transform:uppercase" :value="cf.Nama" @input="cf.Nama=$event.target.value.toUpperCase()" maxlength="120"></label>
-        <label class="sm:col-span-2 lb">Category<select class="inp" x-model="cf.Seg1" @change="cf.Seg2=''"><option>Industrial</option><option>Consumer</option><option>Trader/Other</option></select></label>
-        <label class="sm:col-span-2 lb" x-show="seg2Opts(cf.Seg1).length">Segment<select class="inp" x-model="cf.Seg2"><option value="">— pilih —</option><template x-for="s in seg2Opts(cf.Seg1)" :key="s"><option x-text="s" :value="s"></option></template></select></label>
-        <label class="sm:col-span-2 lb">Status<select class="inp" x-model="cf.Status"><option>Prospecting</option><option>Existing</option></select></label>
+        <label class="sm:col-span-2 lb">Kategori<select class="inp" x-model="cf.Seg1" @change="cf.Seg2=''"><option>Industrial</option><option>Consumer Goods</option><option>Flavor &amp; Fragrances</option><option>Trader/Other</option></select></label>
+        <label class="sm:col-span-2 lb" x-show="seg2Opts(cf.Seg1).length">Segmen Industri<select class="inp" x-model="cf.Seg2"><option value="">— pilih —</option><template x-for="s in seg2Opts(cf.Seg1)" :key="s"><option x-text="s" :value="s"></option></template></select></label>
+        <div class="sm:col-span-2 lb">Status<div class="flex items-center gap-3 mt-2 text-sm"><span :style="cf.Status==='Prospecting'?'color:var(--tx);font-weight:700':'color:var(--mut)'">Prospecting</span><button type="button" role="switch" :aria-checked="cf.Status==='Existing'" class="sw" :class="cf.Status==='Existing'?'sw-on':''" @click="cf.Status=cf.Status==='Existing'?'Prospecting':'Existing'" aria-label="Status customer"><span class="sw-knob"></span></button><span :style="cf.Status==='Existing'?'color:var(--tx);font-weight:700':'color:var(--mut)'">Existing</span></div></div>
         <label class="sm:col-span-4 lb" x-show="!cf.ID&&user.role!=='Sales Executive'">Pemilik (sales)<select class="inp" x-model="cf.Owner"><template x-for="t in team.filter(x=>x.active)" :key="t.ini"><option :value="t.ini" x-text="t.name"></option></template></select></label>
         <div class="sm:col-span-6 grid sm:grid-cols-2 gap-3" x-show="cf.Status==='Existing'">
           <label class="lb">Credit limit (Rp)<input class="inp" inputmode="numeric" :value="nf(cf.CreditLimit)" @change="cf.CreditLimit=toNum($event.target.value);$event.target.value=nf(cf.CreditLimit)"></label>
@@ -1581,7 +1659,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
         </div>
       </div>
 <div class="flex items-center gap-2 mt-5 mb-2"><span class="w-7 h-7 rounded-lg grid place-items-center" style="background:#EEF2FF;color:#4338CA"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="font-bold text-sm">Alamat Customer</span></div>      <div class="grid sm:grid-cols-6 gap-3 mb-3">
-        <label class="sm:col-span-3 lb">Telepon kantor<input class="inp" x-model="cf.Telepon" inputmode="tel" maxlength="30"></label>
+        <label class="sm:col-span-3 lb">No. Telepon Kantor<input class="inp" x-model="cf.Telepon" inputmode="tel" maxlength="30"></label>
         <label class="sm:col-span-3 lb">Email perusahaan<input class="inp" type="email" x-model="cf.Email" maxlength="80"></label>
       </div>
       <div class="flex justify-between items-center mb-2"><span class="text-xs font-semibold" style="color:var(--mut)">Lokasi</span><button class="chip c-ac" @click="cf.Alamat.push({jenis:'Kantor',alamat:'',kota:'',provinsi:'',kodepos:''})">+ tambah alamat</button></div>
@@ -1597,7 +1675,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
       <template x-for="(k,i) in cf.Kontak" :key="i"><div class="grid gap-2 mb-2 items-start" style="grid-template-columns:90px 1fr 1fr 1fr 1fr 36px">
         <select class="inp" x-model="k.sapaan"><option>Bapak</option><option>Ibu</option></select>
         <input class="inp" placeholder="Nama" x-model="k.nama" maxlength="80">
-        <div><select class="inp" x-model="k.jabatan"><option>Purchasing</option><option>R&amp;D</option><option>Finance</option><option>Director/Owner</option><option>Lainnya</option></select><input class="inp mt-1" placeholder="Isi jabatan" x-show="k.jabatan==='Lainnya'" x-model="k.lain" maxlength="40"></div>
+        <div><select class="inp" x-model="k.jabatan"><option>Director/Owner</option><option>Purchasing</option><option>R&amp;D</option><option>Lainnya</option></select><input class="inp mt-1" placeholder="Isi jabatan" x-show="k.jabatan==='Lainnya'" x-model="k.lain" maxlength="40"></div>
         <input class="inp" placeholder="Telepon" inputmode="tel" x-model="k.telp" maxlength="30">
         <input class="inp" placeholder="Email" type="email" x-model="k.email" maxlength="80">
         <button class="rbtn" style="width:36px;height:36px" @click="cf.Kontak.splice(i,1)"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" x-html="ic('x')"></svg></button>
@@ -1683,15 +1761,15 @@ const BULAN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','
 const BULAN_P=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const KOTA={Jakarta:[-6.2088,106.8456],Bandung:[-6.9175,107.6191],Surabaya:[-7.2575,112.7521],Semarang:[-6.9667,110.4167],Yogyakarta:[-7.7956,110.3695],Medan:[3.5952,98.6722],Makassar:[-5.1477,119.4327],Denpasar:[-8.6705,115.2126],Palembang:[-2.9761,104.7754],Bekasi:[-6.2383,106.9756]};
 const STATUS=[['Pemanasan','Ayo Kejar','Ketinggalan Kereta','Siaga Satu'],['Ngebut','Aman Terkendali','Gas Tipis-Tipis','Ketinggalan Kereta'],['Gacor!','Ngebut','Aman Terkendali','Tarik Napas, Gaspol!'],['Bukan Main!','Gacor!','Melesat','Tinggal Ketok Palu'],['Pecah Telor!','Pecah Telor!','Pecah Telor!','Juara Bertahan']];
-const SEG={'Industrial':['Oil & Gas','Paint & Coating','Water Treatment'],'Consumer':['F&B Meat & Seafood Processing','Bakery & Confectionary','Sauces & Seasoning','Dairy & Beverages'],'Trader/Other':[]};
+const SEG={'Industrial':['Chemicals & Petrochemicals','Coatings, Paints & Adhesives','Construction & Building Materials','Mining, Oil & Gas, and Energy','Paper, Pulp & Textiles','Agriculture, Feed & Agrochemicals','Water & Wastewater Treatment'],'Consumer Goods':['Personal Care & Cosmetics','Home Care & Cleaning','Pharmaceuticals & Healthcare','Beverages','Dairy & Ice Cream','Bakery & Confectionery','Savory, Seasonings & Condiments','Frozen Food & Meat/Seafood Processing','Snacks & Cereals','Oils, Fats & Sweeteners'],'Flavor & Fragrances':['Flavor & Fragrance Manufacturing'],'Trader/Other':[]};
 const SC={rate:'Kurs IDR',shalat:'Jadwal Shalat',todo:'To-Do List',kalender:'Kalender',cuaca:'Cuaca Detail',notif:'Notifikasi',statistik:'Statistik Sales'};
 const NEED=['todo','statistik','notif'];
 const AKSI=['Visit','Contact','Follow Up','Sample'];
 const PIPE=['Lead','Qualified','Sample','Quotation','Negotiation','Win','Lost'];
 const PIPE_OPEN=['Lead','Qualified','Sample','Quotation','Negotiation'];
 const PW={Lead:10,Qualified:25,Sample:50,Quotation:60,Negotiation:75,Win:100,Lost:0};
-const BATCH_ST=['Ready Stock','Booked / Committed','Habis'];
-const PO_ST=['Open / Dijadwalkan','Kirim Sebagian','Selesai / Kirim Semua - Terkirim','Cancel'];
+const BATCH_ST=['Ready Stock','Booked/Committed','Kosong','Lainnya'];
+const PO_ST=['Open/Dijadwalkan','Kirim Sebagian/Parsial','Kirim Semua','Selesai/Terkirim','Cancel'];
 const COL=['#6d5dfc','#18c5b8','#f59e0b','#ec4899','#3b82f6'];
 const ICON={home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',chart:'<path d="M18 20V10M12 20V4M6 20v-6"/>',users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',box:'<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/>',funnel:'<path d="M22 3H2l8 9.46V19l4 2v-8.54z"/>',clip:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',settings:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',sun:'<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>',bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/>',menu:'<path d="M3 12h18M3 6h18M3 18h18"/>',chevL:'<path d="M15 18l-6-6 6-6"/>',chevR:'<path d="M9 18l6-6-6-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',search:'<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>',edit:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/>',trash:'<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',swap:'<path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>'};
 const pad=n=>String(n).padStart(2,'0');
@@ -1714,7 +1792,7 @@ function app(){return{
  env:{wx:null,aq:null,rates:null,prayer:null,at:null},kota:localStorage.getItem('crm_kota')||'Jakarta',
  viewOwner:'',ownerSel:'ALL',per:'this',perMonth:ymOf(new Date()),chMetric:'Rev',c4:0,c7:0,calOff:0,tickIdx:0,rx:0,ry:0,
  sbcSort:{k:'nama',d:1},inp:{open:false,tab:'bud',rb:[],mb:[],cust:'',crb:0,cmb:0},
- cq:{q:'',status:'',grade:'',seg:'',sub:'',fin:''},pm:{open:false,i:-1,f:{}},ue:{id:'',tanggal:'',aksi:'',catatan:''},cd:'',cf:{Alamat:[],Kontak:[],Produk:[]},cfOpen:false,dup:{open:false,mode:'',items:[]},tr:{open:false,to:''},nu:{tanggal:'',aksi:'Visit',catatan:''},
+ cq:{q:'',status:'',grade:'',seg:'',sub:'',fin:'',fopen:false},pm:{open:false,i:-1,f:{}},ue:{id:'',tanggal:'',aksi:'',catatan:''},cd:'',cf:{Alamat:[],Kontak:[],Produk:[]},cfOpen:false,dup:{open:false,mode:'',items:[]},tr:{open:false,to:''},nu:{tanggal:'',aksi:'Visit',catatan:''},
  setOpen:false,forcePw:false,st:{tab:'profil',preview:'',shortcut:[],metrik:'revenue',tema:'light',kota:'Jakarta',po:'',pn:'',pn2:''},
  toasts:[],notifOpen:false,gradeInfo:false,tempPw:null,clk:Date.now(),drag:'',todoIn:'',todoEdit:{id:'',text:''},pendingOpen:'',stDrag:-1,
  SC,KOTA,AKSI,PIPE,PIPE_OPEN,PW,BATCH_ST,PO_ST,COL,
@@ -1726,7 +1804,7 @@ function app(){return{
  get canProd(){return !!this.user},
  uniq(k){return [...new Set(this.products.map(p=>p[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b))},
  get prodSub(){return this.products.length+' Produk | '+this.uniq('Principal').length+' Principal'},
- get prodList(){const q=this.pv.q.toLowerCase();return this.products.filter(p=>(!this.pv.prin||p.Principal===this.pv.prin)&&(!this.pv.orig||p.Origin===this.pv.orig)&&(!q||(p.Nama+' '+p.Principal+' '+p.Origin).toLowerCase().includes(q))).sort((a,b)=>a.Nama.localeCompare(b.Nama))},
+ get prodList(){const q=this.pv.q.toLowerCase();return this.products.filter(p=>(!this.pv.prin||p.Principal===this.pv.prin)&&(!this.pv.orig||p.Origin===this.pv.orig)&&(!this.pv.kat||p.Kategori===this.pv.kat)&&(!q||(p.Nama+' '+p.Principal+' '+p.Origin).toLowerCase().includes(q))).sort((a,b)=>a.Nama.localeCompare(b.Nama))},
  prodOf(id){return this.products.find(p=>p.ID===id)||null},
  get curProd(){return this.prodOf(this.pv.id)},
  openProdPage(id,tab){this.tab='product';this.pv.id=id;this.pv.tab=tab||'batch';this.pf={status:'',cust:''};window.scrollTo(0,0)},
@@ -1735,9 +1813,10 @@ function app(){return{
  batCls(s){return {'Ready Stock':'c-ok',Ready:'c-ok','Booked / Committed':'c-ac',Booked:'c-ac','In Transit':'c-tl',Habis:'c-mu',Expired:'c-er'}[s]||'c-mu'},
  poCls(s){return {'Open / Dijadwalkan':'c-ac',Open:'c-wr',Dijadwalkan:'c-ac','Kirim Sebagian':'c-tl','Selesai / Kirim Semua - Terkirim':'c-ok',Terkirim:'c-tl',Selesai:'c-ok',Cancel:'c-er',Batal:'c-er'}[s]||'c-mu'},
  expInfo(d){if(!d)return {t:'–',c:'c-mu',d:null};const days=Math.round((new Date(d+'T00:00')-new Date(this.today+'T00:00'))/864e5);return {t:this.fmtD(d),c:days<0?'c-er':days<=90?'c-wr':'c-mu',d:days}},
- poCalc(p){const q=Number(p.Qty)||0,h=Number(p.Harga)||0;let dpp,tot;if(p.PPN==='Include'){tot=q*h;dpp=tot/1.11}else{dpp=q*h;tot=dpp*1.11}return {dpp,ppn:tot-dpp,tot}},
- prodPOs(id){return this.pos.filter(p=>p.ProdID===id&&(!this.pf.status||p.Status===this.pf.status)&&(!this.pf.cust||p.CustID===this.pf.cust)).sort((a,b)=>b.Tanggal.localeCompare(a.Tanggal))},
- poCusts(pid){const ids=new Set(this.pos.filter(p=>p.ProdID===pid).map(p=>p.CustID));return this.customers.filter(c=>ids.has(c.ID))},
+ poCalc(p){const its=Array.isArray(p.Items)&&p.Items.length?p.Items:[{Qty:p.Qty,Harga:p.Harga}];const base=its.reduce((a,i)=>a+(toNum(i.Qty)*toNum(i.Harga)),0);let dpp,tot;if(p.PPN==='Include'){tot=base;dpp=tot/1.11}else{dpp=base;tot=dpp*1.11}return {dpp,ppn:tot-dpp,tot}},
+  poHasProd(p,id){const its=Array.isArray(p.Items)&&p.Items.length?p.Items:[{ProdID:p.ProdID}];return its.some(i=>i.ProdID===id)},
+ prodPOs(id){return this.pos.filter(p=>this.poHasProd(p,id)&&(!this.pf.status||p.Status===this.pf.status)&&(!this.pf.cust||p.CustID===this.pf.cust)).sort((a,b)=>b.Tanggal.localeCompare(a.Tanggal))},
+ poCusts(pid){const ids=new Set(this.pos.filter(p=>this.poHasProd(p,pid)).map(p=>p.CustID));return this.customers.filter(c=>ids.has(c.ID))},
  custPOs(cid){return this.pos.filter(p=>p.CustID===cid).sort((a,b)=>b.Tanggal.localeCompare(a.Tanggal))},
  poSum(l){const a=l.filter(p=>p.Status!=='Batal');return {sv:a.reduce((s,p)=>s+this.poCalc(p).dpp,0),tot:a.reduce((s,p)=>s+this.poCalc(p).tot,0),qty:a.reduce((s,p)=>s+p.Qty,0)}},
  latestPrice(id){return this.pos.filter(p=>p.ProdID===id&&p.Status!=='Batal').sort((a,b)=>b.Tanggal.localeCompare(a.Tanggal))[0]||null},
@@ -1748,17 +1827,17 @@ function app(){return{
  async delProd(p){if(!confirm('Hapus produk "'+p.Nama+'" beserta batch-nya? Riwayat PO tetap tersimpan.'))return;
   try{await this.api('delProd',{id:p.ID});this.products=this.products.filter(x=>x.ID!==p.ID);this.batches=this.batches.filter(b=>b.ProdID!==p.ID);this.pv.id='';this.toast('Produk dihapus')}catch(e){this.toast(e.message,'err')}},
  openBat(b){this.batF={open:true,f:b?{...b,COGS:nf(b.COGS)}:{ID:'',ProdID:this.pv.id,Batchcode:'',COGS:'',Expired:'',Status:'Ready Stock'}}},
- async saveBat(){const f={...this.batF.f,COGS:toNum(this.batF.f.COGS),QtyKg:toNum(this.batF.f.QtyKg)};if(!String(f.Batchcode||'').trim()){this.toast('Batchcode wajib diisi.','err');return}this.loading=true;
+ async saveBat(){const f={...this.batF.f,COGS:toNum(this.batF.f.COGS),QtyKg:toNum(this.batF.f.QtyKg),Status:this.batStFinal()};if(!String(f.Batchcode||'').trim()){this.toast('Batchcode wajib diisi.','err');return}if(this.batStSelect()==='Lainnya'&&!String(this.batF.f.Status||'').trim()){this.toast('Isi status manual.','err');return}this.loading=true;
   try{const j=await this.api('saveBatch',{batch:f});const i=this.batches.findIndex(x=>x.ID===j.batch.ID);if(i>=0)this.batches.splice(i,1,j.batch);else this.batches.push(j.batch);this.batF.open=false;this.toast('Batch tersimpan')}catch(e){this.toast(e.message,'err')}this.loading=false},
  async delBat(b){if(!confirm('Hapus batch "'+b.Batchcode+'"?'))return;try{await this.api('delBatch',{id:b.ID});this.batches=this.batches.filter(x=>x.ID!==b.ID);this.toast('Batch dihapus')}catch(e){this.toast(e.message,'err')}},
  openPO(o,prod,cust){this.poF={open:true,f:o?{...o,Qty:String(o.Qty).replace('.',','),Harga:nf(o.Harga)}:{ID:'',ProdID:prod||this.pv.id||'',CustID:cust||'',Tanggal:this.today,NoPO:'',Qty:'',Harga:'',PPN:'Exclude',Jadwal:'',Status:'Open'}}},
- get poPrev(){const f=this.poF.f||{};return this.poCalc({Qty:toNum(f.Qty),Harga:toNum(f.Harga),PPN:f.PPN})},
- async savePO(){const f={...this.poF.f,Qty:toNum(this.poF.f.Qty),Harga:toNum(this.poF.f.Harga)};if(!f.ProdID||!f.CustID){this.toast('Pilih produk dan customer.','err');return}if(!(f.Qty>0)){this.toast('Qty harus lebih dari 0.','err');return}this.loading=true;
+ get poPrev(){const f=this.poF.f||{};return this.poCalc({Items:(f.Items||[]).map(i=>({Qty:i.Qty,Harga:i.Harga})),PPN:f.PPN})},
+ async savePO(){const items=(this.poF.f.Items||[]).map(i=>({ProdID:String(i.ProdID||''),Qty:toNum(i.Qty),Harga:toNum(i.Harga)}));const f={...this.poF.f,Items:items};if(!f.CustID){this.toast('Pilih customer.','err');return}if(!String(f.Tanggal||'').trim()){this.toast('Tanggal PO wajib diisi.','err');return}if(!String(f.NoPO||'').trim()){this.toast('No. PO wajib diisi.','err');return}if(!items.length||items.some(i=>!i.ProdID)){this.toast('Pilih produk untuk setiap item.','err');return}if(items.some(i=>!(i.Qty>0))){this.toast('Qty setiap item harus lebih dari 0.','err');return}this.loading=true;
   try{const j=await this.api('savePO',{po:f});const i=this.pos.findIndex(x=>x.ID===j.po.ID);if(i>=0)this.pos.splice(i,1,j.po);else this.pos.push(j.po);this.poF.open=false;this.toast('PO tersimpan')}catch(e){this.toast(e.message,'err')}this.loading=false},
  async delPO(o){if(!confirm('Hapus PO '+(o.NoPO||'ini')+'?'))return;try{await this.api('delPO',{id:o.ID});this.pos=this.pos.filter(x=>x.ID!==o.ID);this.toast('PO dihapus')}catch(e){this.toast(e.message,'err')}},
 
  // ---------- Tahap B: pipeline ----------
- pipeScope(){return this.pipe.filter(p=>this.ownerSel==='ALL'||p.Owner===this.ownerSel)},
+ pipeScope(){return this.pipe.filter(p=>(this.ownerSel==='ALL'||p.Owner===this.ownerSel)&&p.Archived!=='Y')},
  stageItems(t){return this.pipeScope().filter(p=>p.Tahap===t).sort((a,b)=>(a.NextDate||'9999').localeCompare(b.NextDate||'9999'))},
  stageSum(t){return this.stageItems(t).reduce((s,p)=>s+p.Nilai,0)},
  get pipeStat(){const sc=this.pipeScope(),op=sc.filter(p=>PIPE_OPEN.includes(p.Tahap)),sm=l=>l.reduce((a,p)=>a+p.Nilai,0);return {all:sm(op),weighted:op.reduce((a,p)=>a+p.Nilai*PW[p.Tahap]/100,0),won:sm(sc.filter(p=>p.Tahap==='Win')),lost:sm(sc.filter(p=>p.Tahap==='Lost'))}},
@@ -1778,7 +1857,7 @@ function app(){return{
   pipeDays(p){return this.dayDiff(p.Target,this.today)},
   pipeNext3(){const open=['Lead','Qualified','Sample','Quotation','Negotiation'];return this.pipeScope().filter(p=>open.includes(p.Tahap)&&p.Target&&this.pipeDays(p)>=0&&this.pipeDays(p)<=3).sort((a,b)=>String(a.Target).localeCompare(String(b.Target)))},
   pipeShift(p,d){const i=this.PIPE_ST.indexOf(p.Tahap)+d;if(i<0||i>=this.PIPE_ST.length)return;this.movePipe(p,this.PIPE_ST[i])},
-  radarSvg(){
+  radarSvg(tip){
     const axes=['Qualified','Sample','Quotation','Negotiation','Win'];
     const vals=axes.map(t=>this.pipeStageSum(t));
     const max=Math.max(1,...vals);
@@ -1789,12 +1868,13 @@ function app(){return{
     let spokes='',labels='';
     axes.forEach((t,i)=>{const [x,y]=pt(i,max);spokes+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" style="stroke:rgba(128,140,170,.3)"/>';const [lx,ly]=pt(i,max*1.2);labels+='<text x="'+lx.toFixed(1)+'" y="'+(ly+3).toFixed(1)+'" text-anchor="middle" font-size="10" style="fill:var(--mut)">'+t+'</text>'});
     const poly=axes.map((_,i)=>pt(i,vals[i]).map(n=>n.toFixed(1)).join(',')).join(' ');
-    return '<svg viewBox="0 0 220 220" class="w-full h-auto mx-auto" style="max-width:300px" role="img" aria-label="Radar pipeline">'+grid+spokes+'<polygon points="'+poly+'" style="fill:rgba(109,93,252,.25);stroke:var(--ac)" stroke-width="2"/>'+labels+'</svg>';
+    let verts='';if(tip)axes.forEach((t,i)=>{const [x,y]=pt(i,vals[i]);const cnt=this.pipeCards(t).length;verts+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="7" style="fill:rgba(0,0,0,0);cursor:pointer;pointer-events:all"><title>'+t+': '+cnt+' Peluang · Rp '+nf(vals[i])+'</title></circle><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" style="fill:var(--ac);pointer-events:none"/>'});
+    return '<svg viewBox="0 0 220 220" class="w-full h-auto mx-auto" style="max-width:300px" role="img" aria-label="Radar pipeline">'+grid+spokes+'<polygon points="'+poly+'" style="fill:rgba(109,93,252,.25);stroke:var(--ac)" stroke-width="2"/>'+labels+verts+'</svg>';
   },
   pipeCalc(){return Number(toNum(this.pipF.f.QtyKg)||0)*Number(toNum(this.pipF.f.HargaPerKg)||0)},
   pipeOpenF(p){
     if(p&&!this.canEdit(p.Owner)){this.toast('Read-only: peluang milik sales lain.','err');return}
-    const base={ID:'',CustID:'',Judul:'',ProdID:'',Tipe:'NPD',QtyKg:0,HargaPerKg:0,ProjectMulai:this.today,Target:'',Tahap:'Lead',NextAction:'',Pilih:'',Manual:''};
+    const base={ID:'',CustID:'',Judul:'',ProdID:'',Tipe:'NPD',QtyKg:0,HargaPerKg:0,ProjectMulai:this.today,Target:'',Tahap:'Lead',NextAction:'',Remarks:'',Pilih:'',Manual:''};
     if(!p){this.pipF={open:true,f:base};return}
     const known=this.products.some(x=>String(x.Nama).toLowerCase()===String(p.Judul).toLowerCase());
     this.pipF={open:true,f:Object.assign({},base,p,{Pilih:known?p.Judul:(p.Judul?'OTHERS':''),Manual:known?'':(p.Judul||''),QtyKg:Number(p.QtyKg)||0,HargaPerKg:Number(p.HargaPerKg)||0,ProjectMulai:p.ProjectMulai||''})};
@@ -1808,7 +1888,7 @@ function app(){return{
     if(!f.CustID){this.toast('Pilih customer.','err');return}
     if(!f.ProjectMulai){this.toast('Tanggal project mulai wajib diisi.','err');return}
     const prod=this.products.find(x=>String(x.Nama).toLowerCase()===nm.toLowerCase());
-    const payload={ID:f.ID,CustID:f.CustID,Judul:nm,ProdID:prod?prod.ID:'',Tipe:f.Tipe==='Existing'?'Existing':'NPD',QtyKg:toNum(f.QtyKg),HargaPerKg:toNum(f.HargaPerKg),ProjectMulai:f.ProjectMulai,Target:f.Target,Tahap:f.Tahap,NextAction:f.NextAction};
+    const payload={ID:f.ID,CustID:f.CustID,Judul:nm,ProdID:prod?prod.ID:'',Tipe:f.Tipe==='Existing'?'Existing':'NPD',QtyKg:toNum(f.QtyKg),HargaPerKg:toNum(f.HargaPerKg),ProjectMulai:f.ProjectMulai,Target:f.Target,Tahap:f.Tahap,NextAction:f.NextAction,Remarks:f.Remarks||''};
     this.loading=true;
     try{const j=await this.api('savePipe',{pipe:payload});const i=this.pipe.findIndex(x=>x.ID===j.pipe.ID);if(i>=0)this.pipe.splice(i,1,j.pipe);else this.pipe.push(j.pipe);this.pipF.open=false;this.toast('Peluang tersimpan')}
     catch(e){this.toast(e.message,'err')}
@@ -2035,6 +2115,70 @@ function app(){return{
     window.addEventListener('pointercancel',up);
     move(e);
   },
+  fyLabel(){const d=new Date(),y=d.getFullYear(),st=d.getMonth()>=6?y:y-1;return st+'/'+(st+1)},
+  qtrLabel(){const k=(new Date().getMonth()-6+12)%12;return 'Q'+(Math.floor(k/3)+1)},
+  pipeFc(){
+    const sum=(list)=>list.reduce((a,p)=>a+(Number(p.Nilai)||0),0);
+    const open=this.pipeScope().filter(p=>p.Tahap!=='Lost');
+    const by=(t)=>open.filter(p=>t.includes(p.Tahap));
+    return {
+      total:sum(by(['Lead','Qualified','Sample','Quotation','Negotiation','Win'])),
+      commit:sum(by(['Negotiation'])),
+      best:sum(by(['Sample','Quotation'])),
+      pipe:sum(by(['Lead','Qualified']))
+    };
+  },
+  daysSinceTxt(p){
+    if(!p||!p.ProjectMulai)return '–';
+    const d=Math.max(0,Math.floor((Date.now()-new Date(p.ProjectMulai+'T00:00:00+07:00').getTime())/864e5));
+    return d+' hari sejak project dimulai';
+  },
+  daysToTxt(p){
+    if(!p||!p.Target)return '–';
+    const d=Math.round((new Date(p.Target+'T00:00:00+07:00').getTime()-Date.now())/864e5);
+    return d<0?Math.abs(d)+' hari lewat target closing':d+' hari menuju target closing';
+  },
+  archList(){
+    const q=String(this.archF.q||'').toLowerCase();
+    return this.pipe.filter(p=>p.Archived==='Y'&&(this.ownerSel==='ALL'||p.Owner===this.ownerSel)&&(!q||(p.Judul+' '+this.custName(p.CustID)).toLowerCase().includes(q)));
+  },
+  async archivePipe(p,on){
+    if(!p||!this.canEdit(p.Owner)){this.toast('Read-only: peluang milik sales lain.','err');return}
+    if(on&&p.Tahap!=='Win'&&p.Tahap!=='Lost'){this.toast('Hanya peluang Win atau Lost yang bisa diarsipkan.','err');return}
+    try{
+      const j=await this.api('archivePipe',{id:p.ID,on:!!on});
+      const i=this.pipe.findIndex(x=>x.ID===p.ID);
+      if(i>=0)this.pipe.splice(i,1,Object.assign({},this.pipe[i],{Archived:j.archived?'Y':'N'}));
+      this.toast(on?'Peluang diarsipkan':'Peluang dipulihkan');
+    }catch(e){this.toast(e.message,'err')}
+  },
+  fiscalHtml(){
+    return 'FY <b style="color:var(--tx)">'+this.fyLabel()+'</b> • Kuartal <b style="color:var(--tx)">'+this.qtrLabel()+'</b> • Week-<b style="color:var(--tx)">'+this.wkCur()+'</b>';
+  },
+  batStSelect(){
+    const f=this.batF.f;
+    if(f.Mode)return f.Mode;
+    const v=f.Status;
+    return (v&&BATCH_ST.includes(v)&&v!=='Lainnya')?v:(v?'Lainnya':'Ready Stock');
+  },
+  batSetSt(v){
+    this.batF.f.Mode=v;
+    this.batF.f.Status=(v==='Lainnya')?'':v;
+  },
+  batStFinal(){
+    const sel=this.batStSelect();
+    return sel==='Lainnya'?String(this.batF.f.Status||'').trim():sel;
+  },
+  cqCount(){
+    return ['seg','sub','fin','grade','status'].filter(k=>this.cq[k]).length+((this.team.length>1&&this.ownerSel!=='ALL')?1:0);
+  },
+  cqReset(){this.cq.seg='';this.cq.sub='';this.cq.fin='';this.cq.grade='';this.cq.status='';this.ownerSel='ALL'},
+  prodsAZ(){return [...this.products].sort((a,b)=>String(a.Nama||'').localeCompare(String(b.Nama||''),'id',{sensitivity:'base'}))},
+  poItems(o){
+    const its=Array.isArray(o&&o.Items)&&o.Items.length?o.Items:[{ProdID:o&&o.ProdID,Qty:o&&o.Qty,Harga:o&&o.Harga}];
+    return its.map((i,k)=>{const pr=this.prodOf(i.ProdID);const q=Number(i.Qty)||0,h=Number(i.Harga)||0;return {k:k,ProdID:i.ProdID,nama:pr?pr.Nama:'(produk dihapus)',Qty:q,Harga:h,sub:q*h}});
+  },
+  poItemsById(id){const p=this.pos.find(x=>x.ID===id);return p?this.poItems(p):[]},
   pdrop(t){const p=this.pipe.find(x=>x.ID===this.pdrag);this.pdrag='';if(p)this.movePipe(p,t)},
 
  // ---------- Tahap B: activity report (52 minggu tahun fiskal, minggu 1 mulai 1 Juli) ----------
@@ -2059,7 +2203,7 @@ function app(){return{
  // ---------- util tampilan ----------
  ic(n){return ICON[n]||ICON[{home:'home',perf:'chart',customer:'users',product:'box',pipeline:'funnel',activity:'clip',tim:'eye'}[n]]||''},
  get nav(){const a=[['dashboard','Dashboard','home'],['perf','Sales Performance','chart'],['customer','Customer Management','users'],['product','Product Management','box'],['pipeline','Pipeline','funnel'],['activity','Activity Report','clip']];if(this.user&&this.user.role!=='Sales Executive')a.push(['tim','Tim','eye']);return a},
- soonTabs:[],cmpPos:50,PACK_T:['BAG','BOX/CARTON','PAIL/JERRYCAN','DRUM','IBC','BULK'],incPack:{},lockBusy:false,cuVal:0,twText:'',_tw:null,_cuR:null,custBud:{open:false,cust:'',owner:'',rows:[]},inqCust:'',inqAll:0,noteF:{open:false,judul:'',isi:''},wkF:{open:false,wk:0,f:{}},PIPE_ST:['Lead','Qualified','Sample','Quotation','Negotiation','Win','Lost'],PW_ST:{Lead:10,Qualified:25,Sample:50,Quotation:60,Negotiation:75,Win:100,Lost:0},subOn:'',scrolled:false,inqFil:'',inqMod:{open:false,nama:'',kat:''},quoCust:'',quoOpen:{},quo:{open:false,f:{}},poFil:{m:'',st:'',prod:''},qa:{open:false,kind:'',cust:'',ket:''},calOpen:false,calOff:0,calSel:'',lkForm:false,geo:{lat:-6.2088,lon:106.8456,name:'Jakarta',src:'default'},
+ soonTabs:[],cmpPos:50,PACK_T:['BAG','BOX/CARTON','PAIL/JERRYCAN','DRUM','IBC','BULK'],incPack:{},lockBusy:false,archF:{open:false,q:''},cuVal:0,twText:'',_tw:null,_cuR:null,custBud:{open:false,cust:'',owner:'',rows:[]},inqCust:'',inqAll:0,noteF:{open:false,judul:'',isi:''},wkF:{open:false,wk:0,f:{}},PIPE_ST:['Lead','Qualified','Sample','Quotation','Negotiation','Win','Lost'],PW_ST:{Lead:10,Qualified:25,Sample:50,Quotation:60,Negotiation:75,Win:100,Lost:0},subOn:'',scrolled:false,inqFil:'',inqMod:{open:false,nama:'',kat:''},quoCust:'',quoOpen:{},quo:{open:false,f:{}},poFil:{m:'',st:'',prod:''},qa:{open:false,kind:'',cust:'',ket:''},calOpen:false,calOff:0,calSel:'',lkForm:false,geo:{lat:-6.2088,lon:106.8456,name:'Jakarta',src:'default'},
  go(t){this.tab=t;this.menu=false;if(t!=='customer')this.cd='';if(t==='activity'&&!this.plF.Tanggal)this.plF.Tanggal=this.nextWk.s;window.scrollTo(0,0)},
  toast(msg,type){const id=Date.now()+Math.random();this.toasts.push({id,msg,type:type||'ok'});setTimeout(()=>{this.toasts=this.toasts.filter(t=>t.id!==id)},3800)},
  applyDark(){document.documentElement.classList.toggle('dark',this.dark)},
@@ -2144,7 +2288,7 @@ function app(){return{
  goProd(id){this.openProdPage(id,'batch')},
  subNav(p){
   if(p==='customer')return [['cpo','History PO',true,'customer'],['cquo','History Quotation',true,'customer']];
-  if(p==='product')return [['pinq','Product Inquiry',true,'product'],['ppo','History PO',true,'product']];
+  if(p==='product')return [['pinq','Product Inquiry',true,'product']];
   return [];
  },
  goSub(s){if(!s[2])return;this.subOn=s[0];if(s[0]==='cpo')this.cd='';if(s[0]==='pinq')this.inqCust='';this.go(s[3])},
@@ -2190,7 +2334,7 @@ function app(){return{
     const f=filtered!==false;
     const map={};
     const ensure=(k,n)=>{if(!map[k])map[k]={k:k,n:n,cat:'Uncategorized',total:0,cells:{}};return map[k]};
-    this.products.forEach(p=>{const k=this.inqKey(p.Nama);if(!k)return;const e=ensure(k,p.Nama);e.cat=this.inqCleanCat(p.Kategori)});
+    this.products.forEach(p=>{const k=this.inqKey(p.Nama);if(!k)return;const e=ensure(k,p.Nama);e.cat=this.inqCleanCat(p.Fungsi)});
     this.customers.forEach(c=>(c.Produk||[]).forEach(p=>{
       const k=this.inqKey(p.nama);if(!k)return;
       const e=ensure(k,p.nama);const q=Number(p.qty)||0;
@@ -2254,7 +2398,7 @@ function app(){return{
     }catch(e){this.toast(e.message,'err')}
     this.loading=false},
   latestCogs(id){const b=this.batches.filter(x=>x.ProdID===id&&x.COGS!==''&&x.COGS!=null);if(!b.length)return null;const n=c=>Number(String(c||'').replace(/[^\d.]/g,''))||0;b.sort((x,y)=>n(y.Batchcode)-n(x.Batchcode));return Number(b[0].COGS)},
-  poFilter(list){return list.filter(o=>(!this.poFil.m||String(o.Tanggal).slice(0,7)===this.poFil.m)&&(!this.poFil.st||o.Status===this.poFil.st)&&(!this.poFil.prod||o.ProdID===this.poFil.prod))},
+  poFilter(list){return list.filter(o=>(!this.poFil.m||String(o.Tanggal).slice(0,7)===this.poFil.m)&&(!this.poFil.st||o.Status===this.poFil.st)&&(!this.poFil.prod||this.poHasProd(o,this.poFil.prod)))},
   qaOpen(k){this.qa={open:true,kind:k,cust:'',ket:''}},
   async qaSave(){const name=String(this.qa.cust||'').trim().toUpperCase();const c=this.customers.find(x=>String(x.Nama).toUpperCase()===name);
     if(!c){this.toast('Pilih customer dari daftar.','err');return}
@@ -2463,7 +2607,7 @@ function app(){return{
  cCount(f,v){return this.cScope().filter(c=>c[f]===v).length},
  get custRows(){const q=this.cq.q.toLowerCase();return this.cScope().filter(c=>(!this.cq.status||c.Status===this.cq.status)&&(!this.cq.grade||c.Grade===this.cq.grade)&&(!this.cq.seg||c.Seg1===this.cq.seg)&&(!this.cq.sub||c.Seg2===this.cq.sub)&&(!this.cq.fin||c.Finansial===this.cq.fin)&&(!q||(c.Nama+' '+c.Seg1+' '+c.Seg2).toLowerCase().includes(q))).sort((a,b)=>a.Nama.localeCompare(b.Nama)).map(c=>({c,last:this.custLatest(c.ID)}))},
  seg2Opts(s){return SEG[s]||[]},
- newCust(){this.cf={ID:'',Badan:'PT',Nama:'',Telepon:'',Email:'',Status:'Prospecting',CreditLimit:0,TOP:30,Finansial:'No overdue',Grade:'D',Seg1:'Consumer',Seg2:'',Owner:this.viewOwner||this.user.ini,Alamat:[{jenis:'Kantor',alamat:''}],Kontak:[{nama:'',telp:'',jabatan:'Purchasing',lain:'',email:''}],Produk:[]};this.cfOpen=true},
+ newCust(){this.cf={ID:'',Badan:'PT',Nama:'',Telepon:'',Email:'',Status:'Prospecting',CreditLimit:0,TOP:30,Finansial:'No overdue',Grade:'D',Seg1:'Consumer Goods',Seg2:'',Owner:this.viewOwner||this.user.ini,Alamat:[{jenis:'Kantor',alamat:''}],Kontak:[{nama:'',telp:'',jabatan:'Purchasing',lain:'',email:''}],Produk:[]};this.cfOpen=true},
  editCust(c){const x=JSON.parse(JSON.stringify(c));x.Kontak=(x.Kontak||[]).map(k=>{const std=['Purchasing','R&D','Finance','Director/Owner'].includes(k.jabatan);return {...k,jabatan:std||!k.jabatan?(k.jabatan||'Purchasing'):'Lainnya',lain:std?'':k.jabatan}});if(!x.Alamat.length)x.Alamat=[{jenis:'Kantor',alamat:''}];this.cf=x;this.cfOpen=true},
  async saveCust(force){const cf=JSON.parse(JSON.stringify(this.cf));if(!String(cf.Nama).trim()){this.toast('Nama customer wajib diisi.','err');return}
   cf.Kontak.forEach(k=>{if(k.jabatan==='Lainnya')k.jabatan=(k.lain||'').trim()||'Lainnya'});this.loading=true;
