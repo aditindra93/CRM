@@ -546,6 +546,15 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
 .dark .app-root .sw{background:#161920}
 /* v52 */
 .app-root .po-tbl td,.app-root .tbl td{vertical-align:top}
+/* v59 */
+.app-root .pipe-arrow{font-size:11px;line-height:1;padding:2px 3px;background:none;border:0;color:var(--mut);cursor:pointer;box-shadow:none}
+.app-root .pipe-arrow:hover{color:var(--tx)}
+.app-root .pipe-arrow:disabled{opacity:.3;cursor:not-allowed}
+.app-root .cal-day span{line-height:1}
+/* v63 */
+.app-root .po-scroll{background:transparent!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important}
+.app-root .po-scroll .sticky-bar{background:var(--solid)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;padding-top:4px!important;padding-bottom:4px!important}
+.app-root .po-tbl thead th{background:var(--solid)!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin></head>
 <body x-data="app()" x-init="init()"><div class="blob blob--teal" aria-hidden="true"></div><div class="blob blob--violet" aria-hidden="true"></div><div class="blob blob--blue" aria-hidden="true"></div>
@@ -843,7 +852,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
     </div>
 
     <!-- 4: Activity Report (vertikal, ringkas) -->
-    <div class="glass p-3 lg:col-span-3 overflow-hidden"><div class="flex transition-transform duration-500 ease-out" :style="'transform:translateX(-'+(actSlide*100)+'%)'"><div class="w-full shrink-0 min-w-full cursor-pointer" @click="go('activity')">
+    <div class="glass p-3 lg:col-span-3 overflow-hidden min-w-0 flex flex-col relative z-10 isolate" style="height:330px"><div class="relative flex-1 min-h-0 min-w-0 overflow-hidden"><div class="absolute inset-0 overflow-hidden cursor-pointer transition-transform duration-500 ease-out" :class="actSlide!==0?'invisible':''" :style="'transform:translateX('+((0-actSlide)*100)+'%)'" @click="go('activity')">
       <p class="text-[10px] font-bold uppercase tracking-wide" style="color:var(--mut)">Activity Report · Minggu ke-<span x-text="fw.w"></span></p>
       <p class="text-[10px]" style="color:var(--mut)" x-text="fmtD(fw.s)+' – '+fmtD(fw.e)"></p>
       <div class="flex flex-col mt-1">
@@ -851,19 +860,19 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
       </div>
       <p class="text-[11px] mt-1 pt-1 border-t" style="color:var(--mut);border-color:rgba(128,140,170,.2)"><b style="color:var(--tx)" x-text="actTotal"></b> aktivitas minggu ini</p>
         </div>
-        <div class="w-full shrink-0 min-w-full px-1" @click.stop>
-          <div class="flex justify-between items-center mb-1"><button class="btn2" style="padding:.1rem .5rem" @click.stop="calShift(-1)" aria-label="Bulan sebelumnya">‹</button><b class="text-xs" x-text="calLabel()"></b><button class="btn2" style="padding:.1rem .5rem" @click.stop="calShift(1)" aria-label="Bulan berikutnya">›</button></div>
+        <div class="absolute inset-0 px-1 flex flex-col overflow-hidden transition-transform duration-500 ease-out" :class="actSlide!==1?'invisible':''" :style="'transform:translateX('+((1-actSlide)*100)+'%)'" @click.stop>
+          <div class="flex justify-between items-center mb-1"><button class="text-sm px-1" style="color:var(--mut)" @click.stop="calShift(-1)" aria-label="Bulan sebelumnya">‹</button><b class="text-xs" x-text="calLabel()"></b><button class="text-sm px-1" style="color:var(--mut)" @click.stop="calShift(1)" aria-label="Bulan berikutnya">›</button></div>
           <div class="grid grid-cols-7 text-center text-[10px] font-bold" style="color:var(--mut)"><span>S</span><span>S</span><span>R</span><span>K</span><span>J</span><span>S</span><span>M</span></div>
           <div class="grid grid-cols-7 gap-0.5 mt-1">
             <template x-for="c in calGrid()" :key="c.k">
-              <button class="cal-day" style="min-height:24px;padding:0" :class="[c.out?'opacity-30':'', c.today?'cal-today':'', calSel===c.k?'cal-sel':'']" @click.stop="calSel=c.k"><span class="text-[11px]" x-text="c.d"></span><i class="dot" x-show="c.dots"></i></button>
+              <button class="cal-day" style="min-height:20px;padding:0" :class="[c.out?'opacity-30':'', c.today?'cal-today':'', calSel===c.k?'cal-sel':'']" @click.stop="calSel=c.k"><span class="text-[11px]" x-text="c.d"></span><i class="dot" x-show="c.dots"></i></button>
             </template>
           </div>
           <p class="text-[11px] mt-2 font-semibold" x-text="calSel?fmtD(calSel):'Pilih tanggal'"></p>
-          <template x-for="(e,i) in dayEvents(calSel)" :key="i"><div class="text-[11px] py-0.5"><span class="font-semibold" x-text="e.k"></span> · <span x-text="e.t"></span></div></template>
+          <template x-for="(e,i) in dayEvents(calSel)" :key="i"><div class="text-[11px] py-0.5 truncate" x-show="i<2"><span class="font-semibold" x-text="e.k"></span> · <span x-text="e.t"></span></div></template>
           <p class="text-[11px]" style="color:var(--mut)" x-show="calSel&&!dayEvents(calSel).length">Tidak ada agenda di tanggal ini.</p>
         </div>
-      </div><div class="flex justify-between items-center mt-2" @click.stop><button class="btn2" style="padding:.1rem .5rem" @click.stop="actSlide=(actSlide+1)%2" aria-label="Slide sebelumnya">‹</button><div class="flex gap-1"><button class="rounded-full" :class="actSlide===0?'bg-indigo-500':'bg-slate-300'" style="width:8px;height:8px" @click.stop="actSlide=0" aria-label="Slide 1"></button><button class="rounded-full" :class="actSlide===1?'bg-indigo-500':'bg-slate-300'" style="width:8px;height:8px" @click.stop="actSlide=1" aria-label="Slide 2"></button></div><button class="btn2" style="padding:.1rem .5rem" @click.stop="actSlide=(actSlide+1)%2" aria-label="Slide berikutnya">›</button></div>
+      </div><div class="flex justify-between items-center mt-1 shrink-0" @click.stop><button class="text-sm px-1" style="color:var(--mut)" @click.stop="actSlide=(actSlide+1)%2" aria-label="Slide sebelumnya">‹</button><div class="flex gap-1"><button class="rounded-full" :class="actSlide===0?'bg-indigo-500':'bg-slate-300'" style="width:8px;height:8px" @click.stop="actSlide=0" aria-label="Slide 1"></button><button class="rounded-full" :class="actSlide===1?'bg-indigo-500':'bg-slate-300'" style="width:8px;height:8px" @click.stop="actSlide=1" aria-label="Slide 2"></button></div><button class="text-sm px-1" style="color:var(--mut)" @click.stop="actSlide=(actSlide+1)%2" aria-label="Slide berikutnya">›</button></div>
     </div>
 
     <!-- 5: Chart (besar) -->
@@ -913,7 +922,25 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
         <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
           <div><h2 class="text-xl font-extrabold">Sales Performance</h2><div class="mt-1 flex items-center gap-2 flex-wrap"><span class="text-[11px] font-bold uppercase tracking-wide" style="color:var(--mut)">Status Progress</span><span class="chip c-ac" x-text="stLabel(monthPct(viewOwner,mk(user.metrik)))"></span></div></div>
           <div class="flex gap-2 items-center flex-wrap">
-            <select class="inp w-auto" x-model="per"><option value="this">Bulan ini</option><option value="ytd">YTD</option><option value="Q1">Q1 (Jul–Sep)</option><option value="Q2">Q2 (Okt–Des)</option><option value="Q3">Q3 (Jan–Mar)</option><option value="Q4">Q4 (Apr–Jun)</option><option value="custom">Pilih bulan…</option></select>
+            <div class="relative" @click.outside="spPerOpen=false">
+            <button class="btn2" @click="spPerOpen=!spPerOpen" aria-haspopup="true" :aria-expanded="spPerOpen">Filter: <b class="ml-1" x-text="perLabel()"></b> <span class="ml-1">▾</span></button>
+            <div class="glass p-3 absolute right-0 mt-2 z-40 w-[280px]" style="background:var(--solid)" x-show="spPerOpen" x-cloak>
+              <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Periode</p>
+              <div class="flex flex-col gap-1 mb-3">
+                <button class="chip cursor-pointer text-left" :class="per==='this'?'c-ac':''" @click="setPerSp('this')">Bulan Ini</button>
+                <button class="chip cursor-pointer text-left" :class="per==='ytd'?'c-ac':''" @click="setPerSp('ytd')">FYTD</button>
+              </div>
+              <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Quarterly</p>
+              <div class="grid grid-cols-2 gap-1 mb-3">
+                <button class="chip cursor-pointer" :class="per==='Q1'?'c-ac':''" @click="setPerSp('Q1')">Q1 (Jul–Sep)</button>
+                <button class="chip cursor-pointer" :class="per==='Q2'?'c-ac':''" @click="setPerSp('Q2')">Q2 (Okt–Des)</button>
+                <button class="chip cursor-pointer" :class="per==='Q3'?'c-ac':''" @click="setPerSp('Q3')">Q3 (Jan–Mar)</button>
+                <button class="chip cursor-pointer" :class="per==='Q4'?'c-ac':''" @click="setPerSp('Q4')">Q4 (Apr–Jun)</button>
+              </div>
+              <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Custom Month</p>
+              <input type="month" class="inp w-full" x-model="perMonth" @change="setPerSp('custom')">
+            </div>
+          </div>
             <input type="month" class="inp w-auto" x-model="perMonth" x-show="per==='custom'">
             <button class="btn" x-show="!ro" @click="openInp('bud')"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" x-html="ic('plus')"></svg>Input data</button>
           </div>
@@ -1088,15 +1115,26 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
 
 <!-- ===== HISTORY PO ===== -->
 <section x-show="tab==='customer'&&subOn==='cpo'" x-cloak>
-  <div class="glass p-4 overflow-auto" style="max-height:72vh" x-init="(()=>{const b=$el.querySelector('.sticky-bar');const set=()=>$el.style.setProperty('--po-bar-h',(b?b.offsetHeight:48)+'px');set();if(b&&window.ResizeObserver)new ResizeObserver(set).observe(b)})()"><div class="flex justify-between items-center flex-wrap gap-2 mb-3 sticky-bar">
+  <div class="po-scroll overflow-auto" style="max-height:72vh" x-init="(()=>{const b=$el.querySelector('.sticky-bar');const set=()=>$el.style.setProperty('--po-bar-h',(b?b.offsetHeight:48)+'px');set();if(b&&window.ResizeObserver)new ResizeObserver(set).observe(b)})()"><div class="flex justify-between items-center flex-wrap gap-2 mb-3 sticky-bar">
     <h2 class="text-xl font-extrabold">History PO</h2>
-    <div class="flex gap-2 flex-wrap">
-      <input type="month" class="inp w-auto" x-model="poFil.m" aria-label="Bulan PO terbit">
-      <span class="chip c-ac cursor-pointer" x-show="poFil.prod" @click="poFil.prod=''" x-text="'Produk: '+((products.find(x=>x.ID===poFil.prod)||{}).Nama||'')+'  ✕'"></span><select class="inp w-auto" x-model="poFil.st" aria-label="Status PO"><option value="">Semua status</option><template x-for="x in PO_ST" :key="x"><option x-text="x"></option></template></select>
+    <div class="relative" @click.outside="poFOpen=false">
+      <button class="btn2" @click="poFOpen=!poFOpen" aria-haspopup="true" :aria-expanded="poFOpen">Filter <span class="chip c-ac ml-1" x-show="poCount()" x-text="'('+poCount()+')'"></span></button>
+      <div class="glass p-4 absolute right-0 mt-2 z-40 w-[300px] max-h-[70vh] overflow-y-auto" style="background:var(--solid)" x-show="poFOpen" x-cloak>
+        <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Periode (bulan terbit)</p>
+        <input type="month" class="inp w-full mb-3" x-model="poFil.m" aria-label="Bulan PO terbit">
+        <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Status PO</p>
+        <div class="flex flex-col gap-1 mb-3"><template x-for="x in PO_ST" :key="x"><button class="chip cursor-pointer text-left" :class="poFil.st===x?'c-ac':''" @click="poFil.st=poFil.st===x?'':x" x-text="x"></button></template></div>
+        <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Customer</p>
+        <select class="inp w-full mb-3" x-model="poFil.cust"><option value="">Semua customer</option><template x-for="c in planCusts" :key="c.ID"><option :value="c.ID" x-text="cn(c)"></option></template></select>
+        <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Produk</p>
+        <select class="inp w-full mb-3" x-model="poFil.prod"><option value="">Semua produk</option><template x-for="p in prodsAZ()" :key="p.ID"><option :value="p.ID" x-text="p.Nama"></option></template></select>
+        <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Sales Owner</p>
+        <select class="inp w-full mb-3" x-model="poFil.owner"><option value="">Semua sales</option><template x-for="x in team" :key="x.ini"><option :value="x.ini" x-text="x.name"></option></template></select>
+        <div class="flex justify-between gap-2 pt-2 border-t" style="border-color:rgba(128,140,170,.2)"><button class="btn2" @click="poReset()">Reset Filter</button><button class="btn" @click="poFOpen=false">Terapkan</button></div>
+      </div>
     </div>
   </div>
-  
-    <table class="tbl po-tbl"><thead><tr><th>Tanggal PO</th><th>No. PO</th><th>Customer</th><th>Produk</th><th class="n">Qty</th><th class="n" x-show="user.role!=='Sales Executive'">Harga</th><th class="n" x-show="user.role!=='Sales Executive'">Total Nilai PO</th><th>Status</th><th>Owner</th><th></th></tr></thead>
+  <table class="tbl po-tbl"><thead><tr><th>Tanggal PO</th><th>No. PO</th><th>Customer</th><th>Produk</th><th class="n">Qty</th><th class="n" x-show="user.role!=='Sales Executive'">Harga</th><th class="n" x-show="user.role!=='Sales Executive'">Total Nilai PO</th><th>Status</th><th>Owner</th><th></th></tr></thead>
       <tbody>
         <template x-for="o in poRows()" :key="o.ID"><tr>
           <td x-text="fmtD(o.Tanggal)"></td><td x-text="o.NoPO||'–'"></td><td x-text="o.cust"></td><td><template x-for="(it,k) in poItemsById(o.ID)" :key="k"><div class="text-sm leading-snug"><b x-text="it.nama"></b> <span class="text-xs" style="color:var(--mut)" x-text="nf(it.Qty)+' KG × '+rp(it.Harga)+' = '+rp(it.sub)"></span></div></template></td>
@@ -1225,8 +1263,20 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
         <div x-show="!pv.id">
           <div class="flex gap-2 flex-wrap mb-4">
             <div class="relative flex-1 min-w-[200px]"><input class="inp" data-pm-search style="padding-left:2.2rem" placeholder="Cari produk / principal / origin…" x-model="pv.q" x-init="pmWatch($el)"><svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style="color:var(--mut)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('search')"></svg></div>
-            <select class="inp w-auto" x-model="pv.prin"><option value="">Semua principal</option><template x-for="x in uniq('Principal')" :key="x"><option x-text="x"></option></template></select>
-            <select class="inp w-auto" x-model="pv.orig"><option value="">Semua origin</option><template x-for="x in uniq('Origin')" :key="x"><option x-text="x"></option></template></select><select class="inp w-auto" x-model="pv.kat" aria-label="Filter kategori"><option value="">Semua Kategori</option><template x-for="x in uniq('Kategori')" :key="x"><option x-text="x"></option></template></select>
+            <div class="relative" @click.outside="pvFOpen=false">
+            <button class="btn2" @click="pvFOpen=!pvFOpen" aria-haspopup="true" :aria-expanded="pvFOpen">Filter <span class="chip c-ac ml-1" x-show="pvCount()" x-text="'('+pvCount()+')'"></span></button>
+            <div class="glass p-4 absolute right-0 mt-2 z-40 w-[300px] max-h-[70vh] overflow-y-auto" style="background:var(--solid)" x-show="pvFOpen" x-cloak>
+              <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Kategori</p>
+              <div class="flex flex-wrap gap-1 mb-3"><template x-for="x in ['Industrial','Consumer','F&F']" :key="x"><button class="chip cursor-pointer" :class="pv.kat===x?'c-ac':''" @click="pv.kat=pv.kat===x?'':x" x-text="x"></button></template></div>
+              <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Principal</p>
+              <select class="inp w-full mb-3" x-model="pv.prin"><option value="">Semua principal</option><template x-for="x in uniq('Principal')" :key="x"><option x-text="x"></option></template></select>
+              <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Origin</p>
+              <select class="inp w-full mb-3" x-model="pv.orig"><option value="">Semua origin</option><template x-for="x in uniq('Origin')" :key="x"><option x-text="x"></option></template></select>
+              <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Status Stok</p>
+              <div class="flex gap-1 mb-3"><button class="chip cursor-pointer" :class="pv.stok==='ada'?'c-ac':''" @click="pv.stok=pv.stok==='ada'?'':'ada'">Ada stok</button><button class="chip cursor-pointer" :class="pv.stok==='habis'?'c-ac':''" @click="pv.stok=pv.stok==='habis'?'':'habis'">Stok habis</button></div>
+              <div class="flex justify-between gap-2 pt-2 border-t" style="border-color:rgba(128,140,170,.2)"><button class="btn2" @click="pvReset()">Reset Filter</button><button class="btn" @click="pvFOpen=false">Terapkan</button></div>
+            </div>
+          </div>
           </div>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <template x-for="p in prodList" :key="p.ID">
@@ -1351,8 +1401,8 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
                       <p class="text-[11px] mt-1" style="color:var(--mut)" x-text="daysSinceTxt(p)" style="font-variant-numeric:tabular-nums"></p>
                       <p class="text-[11px]" style="color:var(--mut)" x-text="daysToTxt(p)" style="font-variant-numeric:tabular-nums"></p>
                       <div class="flex justify-end gap-1 mt-2" x-show="canEdit(p.Owner)">
-                        <button class="ic-act" x-show="t==='Win'||t==='Lost'" @click="archivePipe(p,true)" aria-label="Arsipkan Peluang" title="Arsipkan Peluang"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg></button><button class="btn2" style="padding:.15rem .5rem" :disabled="PIPE_ST.indexOf(t)===0" @click="pipeShift(p,-1)" aria-label="Tahap sebelumnya">◀</button>
-                        <button class="btn2" style="padding:.15rem .5rem" :disabled="PIPE_ST.indexOf(t)===PIPE_ST.length-1" @click="pipeShift(p,1)" aria-label="Tahap berikutnya">▶</button>
+                        <button class="ic-act" x-show="t==='Win'||t==='Lost'" @click="archivePipe(p,true)" aria-label="Arsipkan Peluang" title="Arsipkan Peluang"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg></button><button class="pipe-arrow" :disabled="PIPE_ST.indexOf(t)===0" @click="pipeShift(p,-1)" aria-label="Tahap sebelumnya">◀</button>
+                        <button class="pipe-arrow" :disabled="PIPE_ST.indexOf(t)===PIPE_ST.length-1" @click="pipeShift(p,1)" aria-label="Tahap berikutnya">▶</button>
                       </div>
                     </div>
                   </template>
@@ -1616,19 +1666,19 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
   <template x-if="inp.open">
     <div class="modal-bg" @click.self="inp.open=false"><div class="modal solid" style="max-width:760px;display:flex;flex-direction:column;max-height:85vh">
       <div class="flex justify-between items-center mb-3"><h3 class="text-lg font-bold">Input data</h3><button class="rbtn" @click="inp.open=false"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('x')"></svg></button></div>
-      <p class="font-bold mb-3">Budget bulanan</p>
-      <div x-show="inp.tab==='bud'" class="flex flex-col min-h-0 flex-1">
-        <p class="text-xs mb-2" style="color:var(--mut)">Isi budget revenue &amp; margin tiap bulan (FY Jul–Jun).</p>
-        <div class="grid grid-cols-[70px_1fr_1fr] gap-2 items-center text-sm flex-1 min-h-0 overflow-y-auto pr-1"><span></span><span class="lb">Budget Revenue </span><span class="lb">Budget Margin </span>
-          <template x-for="(p,i) in fyList(fy0)" :key="p"><div class="contents"><b x-text="mLabel(p)"></b><input class="inp" inputmode="numeric" x-model="inp.rb[i]" @blur="inp.rb[i]=nf(toNum(inp.rb[i]))"><input class="inp" inputmode="numeric" x-model="inp.mb[i]" @blur="inp.mb[i]=nf(toNum(inp.mb[i]))"></div></template></div>
+      <div class="flex items-center justify-between mb-3 gap-2 flex-wrap"><p class="font-bold" x-text="inp.tab==='ach'?'Achievement bulanan':'Budget bulanan'"></p><div class="flex items-center gap-2 text-xs"><span :style="inp.tab!=='ach'?'color:var(--tx);font-weight:700':'color:var(--mut)'">Budget</span><button type="button" role="switch" :aria-checked="inp.tab==='ach'" class="sw" :class="inp.tab==='ach'?'sw-on':''" @click="inp.tab=inp.tab==='ach'?'bud':'ach'" aria-label="Mode input"><span class="sw-knob"></span></button><span :style="inp.tab==='ach'?'color:var(--tx);font-weight:700':'color:var(--mut)'">Achievement</span></div></div>
+      <div class="flex flex-col min-h-0 flex-1">
+        <div class="flex items-center justify-between mb-2"><button class="btn2" style="padding:.1rem .5rem" @click="inpFy(-1)" aria-label="Financial year sebelumnya">‹</button><b class="text-sm" x-text="'Financial Year FY '+(((inp.fy||fy0)+1)%100)+' ('+(inp.fy||fy0)+'/'+((inp.fy||fy0)+1)+')'"></b><button class="btn2" style="padding:.1rem .5rem" @click="inpFy(1)" aria-label="Financial year berikutnya">›</button></div><p class="text-xs mb-2" style="color:var(--mut)" x-text="inp.tab==='ach'?'Isi achievement revenue &amp; margin tiap bulan (FY Jul–Jun).':'Isi budget revenue &amp; margin tiap bulan (FY Jul–Jun).'"></p>
+        <div class="grid grid-cols-[70px_1fr_1fr] gap-2 items-center text-sm flex-1 min-h-0 overflow-y-auto pr-1"><span></span><span class="lb" x-text="inp.tab==='ach'?'Achievement Revenue':'Budget Revenue'"></span><span class="lb" x-text="inp.tab==='ach'?'Achievement Margin':'Budget Margin'"></span>
+          <template x-for="(p,i) in fyList(inp.fy||fy0)" :key="p"><div class="contents"><b x-text="mLabel(p)"></b><input class="inp" inputmode="numeric" :value="(inp.tab==='ach'?inp.ra:inp.rb)[i]" @input="(inp.tab==='ach'?inp.ra:inp.rb)[i]=$event.target.value" @blur="(inp.tab==='ach'?inp.ra:inp.rb)[i]=nf(toNum((inp.tab==='ach'?inp.ra:inp.rb)[i]))"><input class="inp" inputmode="numeric" :value="(inp.tab==='ach'?inp.ma:inp.mb)[i]" @input="(inp.tab==='ach'?inp.ma:inp.mb)[i]=$event.target.value" @blur="(inp.tab==='ach'?inp.ma:inp.mb)[i]=nf(toNum((inp.tab==='ach'?inp.ma:inp.mb)[i]))"></div></template></div>
         <div class="shrink-0 mt-4 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3" style="background:linear-gradient(135deg,rgba(0,128,255,.12),rgba(123,104,238,.14));border:1px solid var(--glass-border)">
           <p class="text-[11px] font-bold uppercase tracking-wide" style="color:var(--mut)">Total 12 bulan</p>
           <div class="flex gap-6 flex-wrap">
-            <div><p class="text-[10px] font-semibold" style="color:var(--mut)">Revenue budget</p><p class="text-lg font-extrabold" x-text="'Rp '+nf(inpTot('rb'))"></p></div>
-            <div><p class="text-[10px] font-semibold" style="color:var(--mut)">Margin budget</p><p class="text-lg font-extrabold" x-text="'Rp '+nf(inpTot('mb'))"></p></div>
+            <div><p class="text-[10px] font-semibold" style="color:var(--mut)">Revenue budget</p><p class="text-lg font-extrabold" x-text="'Rp '+nf(inpTot(inp.tab==='ach'?'ra':'rb'))"></p></div>
+            <div><p class="text-[10px] font-semibold" style="color:var(--mut)">Margin budget</p><p class="text-lg font-extrabold" x-text="'Rp '+nf(inpTot(inp.tab==='ach'?'ma':'mb'))"></p></div>
           </div>
         </div>
-        <div class="flex justify-end gap-2 mt-4"><button class="btn2" @click="inp.open=false">Batal</button><button class="btn" @click="saveInpBud()">Simpan budget</button></div>
+        <div class="flex justify-end gap-2 mt-4"><button class="btn2" @click="inp.open=false">Batal</button><button class="btn" @click="inp.tab==='ach'?saveInpAch():saveInpBud()">Simpan budget</button></div>
       </div>
           </div></div>
   </template>
@@ -1846,7 +1896,7 @@ function app(){return{
  user:null,team:[],customers:[],updates:[],budget:[],sbc:[],notifs:[],todos:[],transfers:[],
  dark:false,sbMin:false,menu:false,tab:'dashboard',spTab:'perf',now:new Date(),today:ymdOf(new Date()),
  env:{wx:null,aq:null,rates:null,prayer:null,at:null},kota:localStorage.getItem('crm_kota')||'Jakarta',
- viewOwner:'',ownerSel:'ALL',per:'this',perMonth:ymOf(new Date()),perOpen:false,actSlide:0,chMetric:'Rev',spPr:{id:''},c4:0,c7:0,calOff:0,tickIdx:0,rx:0,ry:0,
+ viewOwner:'',ownerSel:'ALL',per:'this',perMonth:ymOf(new Date()),perOpen:false,spPerOpen:false,pvFOpen:false,actSlide:0,chMetric:'Rev',spPr:{id:''},c4:0,c7:0,calOff:0,tickIdx:0,rx:0,ry:0,
  sbcSort:{k:'nama',d:1},inp:{open:false,tab:'bud',rb:[],mb:[],cust:'',crb:0,cmb:0},
  cq:{q:'',status:'',grade:'',seg:'',sub:'',fin:'',fopen:false},pm:{open:false,i:-1,f:{}},ue:{id:'',tanggal:'',aksi:'',catatan:''},cd:'',cf:{Alamat:[],Kontak:[],Produk:[]},cfOpen:false,dup:{open:false,mode:'',items:[]},tr:{open:false,to:''},nu:{tanggal:'',aksi:'Visit',catatan:''},
  setOpen:false,forcePw:false,st:{tab:'profil',preview:'',shortcut:[],metrik:'revenue',tema:'light',kota:'Jakarta',po:'',pn:'',pn2:''},
@@ -1860,7 +1910,7 @@ function app(){return{
  get canProd(){return !!this.user},
  uniq(k){return [...new Set(this.products.map(p=>p[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b))},
  get prodSub(){return this.products.length+' Produk | '+this.uniq('Principal').length+' Principal'},
- get prodList(){const q=this.pv.q.toLowerCase();return this.products.filter(p=>(!this.pv.prin||p.Principal===this.pv.prin)&&(!this.pv.orig||p.Origin===this.pv.orig)&&(!this.pv.kat||p.Kategori===this.pv.kat)&&(!q||(p.Nama+' '+p.Principal+' '+p.Origin).toLowerCase().includes(q))).sort((a,b)=>a.Nama.localeCompare(b.Nama))},
+ get prodList(){const q=this.pv.q.toLowerCase();return this.products.filter(p=>(!this.pv.prin||p.Principal===this.pv.prin)&&(!this.pv.orig||p.Origin===this.pv.orig)&&(!this.pv.kat||p.Kategori===this.pv.kat)&&(!this.pv.stok||(this.pv.stok==='ada'?this.stockOf(p).free>0:this.stockOf(p).free<=0))&&(!q||(p.Nama+' '+p.Principal+' '+p.Origin).toLowerCase().includes(q))).sort((a,b)=>a.Nama.localeCompare(b.Nama))},
  prodOf(id){return this.products.find(p=>p.ID===id)||null},
  get curProd(){return this.prodOf(this.pv.id)},
  openProdPage(id,tab){this.tab='product';this.pv.id=id;this.pv.tab=tab||'batch';this.pf={status:'',cust:''};window.scrollTo(0,0)},
@@ -2277,6 +2327,36 @@ function app(){return{
     if(/^Q[1-4]$/.test(p))return p+' FY '+this.fyLabel();
     return this.mLabel(this.perMonth);
   },
+  inpFy(d){
+    const cur=this.inp.fy||this.fy0;
+    const y=Math.max(2026,cur+d);
+    this.inp.fy=y;
+    const fl=this.fyList(y);
+    this.inp.rb=fl.map(p=>nf(this.bget(this.viewOwner,p).RevBudget));
+    this.inp.mb=fl.map(p=>nf(this.bget(this.viewOwner,p).MarBudget));
+    this.inp.ra=fl.map(p=>nf(this.bget(this.viewOwner,p).RevActual));
+    this.inp.ma=fl.map(p=>nf(this.bget(this.viewOwner,p).MarActual));
+  },
+  async saveInpAch(){
+    const fl=this.fyList(this.inp.fy||this.fy0);
+    const rows=fl.map((p,i)=>({Periode:p,RevActual:toNum(this.inp.ra[i]),MarActual:toNum(this.inp.ma[i])}));
+    this.loading=true;
+    try{
+      await this.api('saveBud',{owner:this.viewOwner,rows});
+      rows.forEach(r=>{
+        let x=this.budget.find(b=>b.Owner===this.viewOwner&&b.Periode===r.Periode);
+        if(!x){x={Owner:this.viewOwner,Periode:r.Periode,RevBudget:0,RevActual:0,MarBudget:0,MarActual:0};this.budget.push(x)}
+        x.RevActual=r.RevActual; x.MarActual=r.MarActual;
+      });
+      this.inp.open=false; this.toast('Achievement tersimpan');
+    }catch(e){this.toast(e.message,'err')}
+    this.loading=false;
+  },
+  setPerSp(v){this.per=v;this.spPerOpen=false},
+  pvCount(){return (this.pv.kat?1:0)+(this.pv.prin?1:0)+(this.pv.orig?1:0)+(this.pv.stok?1:0)},
+  pvReset(){this.pv.kat='';this.pv.prin='';this.pv.orig='';this.pv.stok=''},
+  poCount(){return (this.poFil.m?1:0)+(this.poFil.st?1:0)+(this.poFil.prod?1:0)+(this.poFil.cust?1:0)+(this.poFil.owner?1:0)},
+  poReset(){this.poFil.m='';this.poFil.st='';this.poFil.prod='';this.poFil.cust='';this.poFil.owner=''},
   pdrop(t){const p=this.pipe.find(x=>x.ID===this.pdrag);this.pdrag='';if(p)this.movePipe(p,t)},
 
  // ---------- Tahap B: activity report (52 minggu tahun fiskal, minggu 1 mulai 1 Juli) ----------
@@ -2301,7 +2381,7 @@ function app(){return{
  // ---------- util tampilan ----------
  ic(n){return ICON[n]||ICON[{home:'home',perf:'chart',customer:'users',product:'box',pipeline:'funnel',activity:'clip',tim:'eye'}[n]]||''},
  get nav(){const a=[['dashboard','Dashboard','home'],['perf','Sales Performance','chart'],['customer','Customer Management','users'],['product','Product Management','box'],['pipeline','Pipeline','funnel'],['activity','Activity Report','clip']];if(this.user&&this.user.role!=='Sales Executive')a.push(['tim','Tim','eye']);return a},
- soonTabs:[],cmpPos:50,PACK_T:['BAG','BOX/CARTON','PAIL/JERRYCAN','DRUM','IBC','BULK'],incPack:{},lockBusy:false,archF:{open:false,q:''},cuVal:0,twText:'',_tw:null,_cuR:null,custBud:{open:false,cust:'',owner:'',rows:[]},inqCust:'',inqAll:0,noteF:{open:false,judul:'',isi:''},wkF:{open:false,wk:0,f:{}},PIPE_ST:['Lead','Qualified','Sample','Quotation','Negotiation','Win','Lost'],PW_ST:{Lead:10,Qualified:25,Sample:50,Quotation:60,Negotiation:75,Win:100,Lost:0},subOn:'',scrolled:false,inqFil:'',inqMod:{open:false,nama:'',kat:''},quoCust:'',quoOpen:{},quo:{open:false,f:{}},poFil:{m:'',st:'',prod:''},qa:{open:false,kind:'',cust:'',ket:''},calOpen:false,calOff:0,calSel:'',lkForm:false,geo:{lat:-6.2088,lon:106.8456,name:'Jakarta',src:'default'},
+ soonTabs:[],cmpPos:50,PACK_T:['BAG','BOX/CARTON','PAIL/JERRYCAN','DRUM','IBC','BULK'],incPack:{},lockBusy:false,archF:{open:false,q:''},cuVal:0,twText:'',_tw:null,_cuR:null,custBud:{open:false,cust:'',owner:'',rows:[]},inqCust:'',inqAll:0,noteF:{open:false,judul:'',isi:''},wkF:{open:false,wk:0,f:{}},PIPE_ST:['Lead','Qualified','Sample','Quotation','Negotiation','Win','Lost'],PW_ST:{Lead:10,Qualified:25,Sample:50,Quotation:60,Negotiation:75,Win:100,Lost:0},subOn:'',scrolled:false,inqFil:'',inqMod:{open:false,nama:'',kat:''},quoCust:'',quoOpen:{},quo:{open:false,f:{}},poFil:{m:'',st:'',prod:'',cust:'',owner:''},poFOpen:false,qa:{open:false,kind:'',cust:'',ket:''},calOpen:false,calOff:0,calSel:'',lkForm:false,geo:{lat:-6.2088,lon:106.8456,name:'Jakarta',src:'default'},
  go(t){this.tab=t;this.menu=false;if(t!=='customer')this.cd='';if(t==='activity'&&!this.plF.Tanggal)this.plF.Tanggal=this.nextWk.s;window.scrollTo(0,0)},
  toast(msg,type){const id=Date.now()+Math.random();this.toasts.push({id,msg,type:type||'ok'});setTimeout(()=>{this.toasts=this.toasts.filter(t=>t.id!==id)},3800)},
  applyDark(){document.documentElement.classList.toggle('dark',this.dark)},
@@ -2496,7 +2576,7 @@ function app(){return{
     }catch(e){this.toast(e.message,'err')}
     this.loading=false},
   latestCogs(id){const b=this.batches.filter(x=>x.ProdID===id&&x.COGS!==''&&x.COGS!=null);if(!b.length)return null;const n=c=>Number(String(c||'').replace(/[^\d.]/g,''))||0;b.sort((x,y)=>n(y.Batchcode)-n(x.Batchcode));return Number(b[0].COGS)},
-  poFilter(list){return list.filter(o=>(!this.poFil.m||String(o.Tanggal).slice(0,7)===this.poFil.m)&&(!this.poFil.st||o.Status===this.poFil.st)&&(!this.poFil.prod||this.poHasProd(o,this.poFil.prod)))},
+  poFilter(list){return list.filter(o=>(!this.poFil.m||String(o.Tanggal).slice(0,7)===this.poFil.m)&&(!this.poFil.st||o.Status===this.poFil.st)&&(!this.poFil.prod||this.poHasProd(o,this.poFil.prod))&&(!this.poFil.cust||o.CustID===this.poFil.cust)&&(!this.poFil.owner||o.Owner===this.poFil.owner))},
   qaOpen(k){this.qa={open:true,kind:k,cust:'',ket:''}},
   async qaSave(){const name=String(this.qa.cust||'').trim().toUpperCase();const c=this.customers.find(x=>String(x.Nama).toUpperCase()===name);
     if(!c){this.toast('Pilih customer dari daftar.','err');return}
@@ -2682,9 +2762,9 @@ function app(){return{
   return a.sort((x,y)=>k==='nama'?d*x.nama.localeCompare(y.nama):d*((x[k]??-1)-(y[k]??-1)))},
  get sbcDiff(){const l=this.sbcList;if(!l.length)return {rev:0,mar:0};return {rev:l.reduce((a,x)=>a+x.ra,0)-this.sum(this.viewOwner,this.pl,'RevActual'),mar:l.reduce((a,x)=>a+x.ma,0)-this.sum(this.viewOwner,this.pl,'MarActual')}},
  get ownCust(){return this.customers.filter(c=>c.Owner===this.viewOwner)},
- openInp(tab){const fl=this.fyList(this.fy0);this.inp={open:true,tab:tab||'bud',rb:fl.map(p=>nf(this.bget(this.viewOwner,p).RevBudget)),mb:fl.map(p=>nf(this.bget(this.viewOwner,p).MarBudget)),cust:'',crb:'0',cmb:'0'}},
+ openInp(tab){const fy=this.fy0,fl=this.fyList(fy);this.inp={open:true,tab:tab||'bud',fy:fy,rb:fl.map(p=>nf(this.bget(this.viewOwner,p).RevBudget)),mb:fl.map(p=>nf(this.bget(this.viewOwner,p).MarBudget)),ra:fl.map(p=>nf(this.bget(this.viewOwner,p).RevActual)),ma:fl.map(p=>nf(this.bget(this.viewOwner,p).MarActual)),cust:'',crb:'0',cmb:'0'}},
  sameAll(k){const a=this.inp[k];this.inp[k]=a.map(()=>a[0])},
- async saveInpBud(){const fl=this.fyList(this.fy0);const rows=fl.map((p,i)=>({Periode:p,RevBudget:toNum(this.inp.rb[i]),MarBudget:toNum(this.inp.mb[i])}));this.loading=true;
+ async saveInpBud(){const fl=this.fyList(this.inp.fy||this.fy0);const rows=fl.map((p,i)=>({Periode:p,RevBudget:toNum(this.inp.rb[i]),MarBudget:toNum(this.inp.mb[i])}));this.loading=true;
   try{await this.api('saveBud',{owner:this.viewOwner,rows});rows.forEach(r=>{let x=this.budget.find(b=>b.Owner===this.viewOwner&&b.Periode===r.Periode);if(!x){this.budget.push({Owner:this.viewOwner,Periode:r.Periode,RevBudget:0,RevActual:0,MarBudget:0,MarActual:0});x=this.budget.find(b=>b.Owner===this.viewOwner&&b.Periode===r.Periode)}x.RevBudget=r.RevBudget;x.MarBudget=r.MarBudget});this.inp.open=false;this.toast('Budget tersimpan')}catch(e){this.toast(e.message,'err')}this.loading=false},
  async saveInpCust(){if(!this.inp.cust){this.toast('Pilih customer dulu.','err');return}const fl=this.fyList(this.fy0);const rows=fl.map(p=>({Periode:p,CustID:this.inp.cust,RevBudget:toNum(this.inp.crb),MarBudget:toNum(this.inp.cmb)}));this.loading=true;
   try{await this.api('saveSbc',{owner:this.viewOwner,rows});rows.forEach(r=>this.localSbc(this.viewOwner,r.Periode,r.CustID,{RevBudget:r.RevBudget,MarBudget:r.MarBudget}));this.inp.open=false;this.spTab='sbc';this.toast('Customer ditambahkan ke tabel')}catch(e){this.toast(e.message,'err')}this.loading=false},
