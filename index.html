@@ -746,7 +746,25 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
   <div class="flex items-center justify-between gap-3 flex-wrap mb-2">
     <h2 class="text-lg font-extrabold">Dashboard</h2>
     <div class="flex gap-2 items-center flex-wrap">
-      <select class="inp w-auto" x-model="per"><option value="this">Bulan ini</option><option value="ytd">YTD</option><option value="Q1">Q1 (Jul–Sep)</option><option value="Q2">Q2 (Okt–Des)</option><option value="Q3">Q3 (Jan–Mar)</option><option value="Q4">Q4 (Apr–Jun)</option><option value="custom">Pilih bulan…</option></select>
+      <div class="relative" @click.outside="perOpen=false">
+        <button class="btn2" @click="perOpen=!perOpen" aria-haspopup="true" :aria-expanded="perOpen">Periode: <b class="ml-1" x-text="perLabel()"></b> <span class="ml-1">▾</span></button>
+        <div class="glass p-3 absolute right-0 mt-2 z-40 w-[280px]" style="background:var(--solid)" x-show="perOpen" x-cloak>
+          <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Periode</p>
+          <div class="flex flex-col gap-1 mb-3">
+            <button class="chip cursor-pointer text-left" :class="per==='this'?'c-ac':''" @click="setPer('this')">Bulan Ini</button>
+            <button class="chip cursor-pointer text-left" :class="per==='ytd'?'c-ac':''" @click="setPer('ytd')">FYTD</button>
+          </div>
+          <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Quarterly</p>
+          <div class="grid grid-cols-2 gap-1 mb-3">
+            <button class="chip cursor-pointer" :class="per==='Q1'?'c-ac':''" @click="setPer('Q1')">Q1 (Jul–Sep)</button>
+            <button class="chip cursor-pointer" :class="per==='Q2'?'c-ac':''" @click="setPer('Q2')">Q2 (Okt–Des)</button>
+            <button class="chip cursor-pointer" :class="per==='Q3'?'c-ac':''" @click="setPer('Q3')">Q3 (Jan–Mar)</button>
+            <button class="chip cursor-pointer" :class="per==='Q4'?'c-ac':''" @click="setPer('Q4')">Q4 (Apr–Jun)</button>
+          </div>
+          <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Custom Month</p>
+          <input type="month" class="inp w-full" x-model="perMonth" @change="setPer('custom')">
+        </div>
+      </div>
       <input type="month" class="inp w-auto" x-model="perMonth" x-show="per==='custom'">
     </div>
   </div>
@@ -825,13 +843,27 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
     </div>
 
     <!-- 4: Activity Report (vertikal, ringkas) -->
-    <div class="glass p-3 lg:col-span-3 cursor-pointer" @click="go('activity')">
+    <div class="glass p-3 lg:col-span-3 overflow-hidden"><div class="flex transition-transform duration-500 ease-out" :style="'transform:translateX(-'+(actSlide*100)+'%)'"><div class="w-full shrink-0 min-w-full cursor-pointer" @click="go('activity')">
       <p class="text-[10px] font-bold uppercase tracking-wide" style="color:var(--mut)">Activity Report · Minggu ke-<span x-text="fw.w"></span></p>
       <p class="text-[10px]" style="color:var(--mut)" x-text="fmtD(fw.s)+' – '+fmtD(fw.e)"></p>
       <div class="flex flex-col mt-1">
         <template x-for="a in actList" :key="a.l"><div class="flex justify-between items-baseline py-1 border-t" style="border-color:rgba(128,140,170,.2)"><span class="text-xs font-semibold" style="color:var(--mut)" x-text="a.l"></span><span class="text-2xl font-extrabold leading-none" x-text="a.n"></span></div></template>
       </div>
       <p class="text-[11px] mt-1 pt-1 border-t" style="color:var(--mut);border-color:rgba(128,140,170,.2)"><b style="color:var(--tx)" x-text="actTotal"></b> aktivitas minggu ini</p>
+        </div>
+        <div class="w-full shrink-0 min-w-full px-1" @click.stop>
+          <div class="flex justify-between items-center mb-1"><button class="btn2" style="padding:.1rem .5rem" @click.stop="calShift(-1)" aria-label="Bulan sebelumnya">‹</button><b class="text-xs" x-text="calLabel()"></b><button class="btn2" style="padding:.1rem .5rem" @click.stop="calShift(1)" aria-label="Bulan berikutnya">›</button></div>
+          <div class="grid grid-cols-7 text-center text-[10px] font-bold" style="color:var(--mut)"><span>S</span><span>S</span><span>R</span><span>K</span><span>J</span><span>S</span><span>M</span></div>
+          <div class="grid grid-cols-7 gap-0.5 mt-1">
+            <template x-for="c in calGrid()" :key="c.k">
+              <button class="cal-day" style="min-height:24px;padding:0" :class="[c.out?'opacity-30':'', c.today?'cal-today':'', calSel===c.k?'cal-sel':'']" @click.stop="calSel=c.k"><span class="text-[11px]" x-text="c.d"></span><i class="dot" x-show="c.dots"></i></button>
+            </template>
+          </div>
+          <p class="text-[11px] mt-2 font-semibold" x-text="calSel?fmtD(calSel):'Pilih tanggal'"></p>
+          <template x-for="(e,i) in dayEvents(calSel)" :key="i"><div class="text-[11px] py-0.5"><span class="font-semibold" x-text="e.k"></span> · <span x-text="e.t"></span></div></template>
+          <p class="text-[11px]" style="color:var(--mut)" x-show="calSel&&!dayEvents(calSel).length">Tidak ada agenda di tanggal ini.</p>
+        </div>
+      </div><div class="flex justify-between items-center mt-2" @click.stop><button class="btn2" style="padding:.1rem .5rem" @click.stop="actSlide=(actSlide+1)%2" aria-label="Slide sebelumnya">‹</button><div class="flex gap-1"><button class="rounded-full" :class="actSlide===0?'bg-indigo-500':'bg-slate-300'" style="width:8px;height:8px" @click.stop="actSlide=0" aria-label="Slide 1"></button><button class="rounded-full" :class="actSlide===1?'bg-indigo-500':'bg-slate-300'" style="width:8px;height:8px" @click.stop="actSlide=1" aria-label="Slide 2"></button></div><button class="btn2" style="padding:.1rem .5rem" @click.stop="actSlide=(actSlide+1)%2" aria-label="Slide berikutnya">›</button></div>
     </div>
 
     <!-- 5: Chart (besar) -->
@@ -898,7 +930,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
           </template>
         </div>
         <p class="text-[11px] mt-2" style="color:var(--mut)" x-show="!singleMonth">Pilih satu bulan (Bulan ini / Pilih bulan…) untuk mengisi achievement langsung di kartu.</p>
-        <div class="flex gap-2 mt-4"><button class="btn2" :class="spTab==='perf'?'c-ac':''" @click="spTab='perf'">Ringkasan</button><button class="btn2" :class="spTab==='sbc'?'c-ac':''" @click="spTab='sbc'">Sales by Customer</button></div>
+        <div class="flex gap-2 mt-4"><button class="btn2" :class="spTab==='perf'?'c-ac':''" @click="spTab='perf'">Ringkasan</button><button class="btn2" :class="spTab==='sbc'?'c-ac':''" @click="spTab='sbc'">Sales by Customer</button><button class="btn2" :class="spTab==='spr'?'c-ac':''" @click="spTab='spr'">Sales by Product</button></div>
 
         <div x-show="spTab==='perf'" class="grid grid-cols-1 gap-4 mt-4 min-w-0 overflow-x-hidden">
           <div class="glass p-4 min-w-0 overflow-x-hidden"><p class="font-bold mb-2">YTD Performance</p>
@@ -913,6 +945,30 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
           </div>
         </div>
 
+        <div x-show="spTab==='spr'" x-cloak class="grid gap-4 mt-4 min-w-0">
+          <div class="glass p-4 flex flex-wrap gap-3 items-end">
+            <label class="lb">Filter Produk<select class="inp w-auto min-w-[240px]" x-model="spPr.id"><option value="">Semua produk</option><template x-for="p in prodsAZ()" :key="p.ID"><option :value="p.ID" x-text="p.Nama"></option></template></select></label>
+            <span class="chip c-ac" x-text="'Periode: F-YTD (FY '+fyLabel()+')'"></span><p class="text-xs" style="color:var(--mut)">Data dari History PO, dihitung dari 1 Juli sampai hari ini.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="glass p-4"><p class="text-xs" style="color:var(--mut)">Latest COGS</p><p class="text-xl font-extrabold tabular-nums mt-1" x-text="spPr.id?(spLatestCogs(spPr.id)?rp(spLatestCogs(spPr.id))+' /KG':'–'):'Pilih produk'"></p></div>
+            <div class="glass p-4"><p class="text-xs" style="color:var(--mut)">Total Sales Value Product (F-YTD)</p><p class="text-xl font-extrabold tabular-nums mt-1" x-text="rp(spTotals().val)"></p></div>
+            <div class="glass p-4"><p class="text-xs" style="color:var(--mut)">Total Sales Qty Product (F-YTD)</p><p class="text-xl font-extrabold tabular-nums mt-1" x-text="nf(spTotals().qty)+' KG'"></p></div>
+          </div>
+          <div class="glass p-4 overflow-x-auto">
+            <p class="font-bold mb-2">Data History PO Tercatat</p>
+            <table class="tbl"><thead><tr><th>Tanggal PO</th><th>No. PO</th><th>Customer</th><th>Sales Owner</th><th>Produk</th><th class="n">Qty (KG)</th><th class="n">Unit Price</th><th class="n">Line Total</th></tr></thead>
+              <tbody>
+                <template x-for="r in spLines()" :key="r.key"><tr>
+                  <td class="whitespace-nowrap" x-text="fmtD(r.date)"></td><td class="font-semibold" x-text="r.no||'–'"></td><td x-text="r.cust"></td><td x-text="r.owner"></td><td x-text="r.prod"></td>
+                  <td class="n tabular-nums" x-text="nf(r.qty)"></td>
+                  <td class="n tabular-nums" x-text="rp(r.harga)"></td>
+                  <td class="n font-bold tabular-nums" x-text="rp(r.total)"></td>
+                </tr></template>
+              </tbody></table>
+            <p class="text-sm py-4 text-center" style="color:var(--mut)" x-show="!spLines().length">Belum ada PO pada periode ini.</p>
+          </div>
+        </div>
         <div x-show="spTab==='sbc'" class="glass p-4 mt-4 overflow-x-auto">
           <div class="flex justify-between items-center mb-3 flex-wrap gap-2"><p class="font-bold">Sales by Customer <span class="text-xs font-normal" style="color:var(--mut)" x-text="pl.length>1?'(gabungan '+pl.length+' bulan, hanya-baca)':'('+mLabel(pl[0])+')'"></span></p>
             <div class="flex gap-2 items-center"><span class="chip c-wr" x-show="sbcDiff.rev||sbcDiff.mar" x-text="'Selisih vs total: Rev '+rpc(sbcDiff.rev)+' · Mar '+rpc(sbcDiff.mar)"></span></div></div>
@@ -1005,7 +1061,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
             <td x-text="quoOpen[q.ID]?'▾':'▸'"></td>
             <td x-text="fmtD(q.Tanggal)"></td>
             <td class="font-semibold" x-text="q.NoQuotation"></td>
-            <td x-text="quoValidSafe(q)" :title="String(q.Validity||'')"></td><td><template x-for="(it,k) in (q.Items||[])" :key="k"><div class="text-sm leading-snug" x-text="it.nama"></div></template></td>
+            <td x-text="quoValidSafe(q)" :title="String(q.Validity||'')"></td><td></td>
             <td class="whitespace-nowrap" x-show="quoCustObj&&canManage(quoCustObj)" @click.stop><button class="ic-act" title="Edit" aria-label="Edit" @click="quoEdit(q)"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" x-html="ic('edit')"></svg></button> <button class="ic-act ic-del" title="Hapus" aria-label="Hapus" @click="quoDel(q)"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" x-html="ic('trash')"></svg></button></td>
           </tr>
         </template>
@@ -1460,19 +1516,19 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
       <label class="sm:col-span-2 lb">Tanggal Quotation<input type="date" class="inp" x-model="quo.f.Tanggal"></label>
       <label class="sm:col-span-2 lb">Nama Customer<select class="inp" x-model="quo.f.CustID"><template x-for="c in cScope()" :key="c.ID"><option :value="c.ID" x-text="c.Nama"></option></template></select></label>
       <label class="sm:col-span-2 lb">Nomor Quotation *<input class="inp" x-model="quo.f.NoQuotation" maxlength="60"></label>
-      <label class="sm:col-span-2 lb">Price Terms<select class="inp" x-model="quo.f.PriceTerms"><option>Exclude</option><option>Include</option></select></label>
+      <div class="sm:col-span-2 lb">Price Terms<div class="flex items-center gap-3 mt-2 text-sm"><span :style="quo.f.PriceTerms!=='Include'?'color:var(--tx);font-weight:700':'color:var(--mut)'">Exclude PPN</span><button type="button" role="switch" :aria-checked="quo.f.PriceTerms==='Include'" class="sw" :class="quo.f.PriceTerms==='Include'?'sw-on':''" @click="quo.f.PriceTerms=quo.f.PriceTerms==='Include'?'Exclude':'Include'" aria-label="Include PPN"><span class="sw-knob"></span></button><span :style="quo.f.PriceTerms==='Include'?'color:var(--tx);font-weight:700':'color:var(--mut)'">Include PPN</span></div></div>
       <label class="sm:col-span-2 lb"><span>Kurs (IDR per USD) <span x-show="quoMismatch()" class="text-red-500">*wajib</span></span><input class="inp" inputmode="numeric" :value="quo.f.Kurs?nf(quo.f.Kurs):''" @change="quo.f.Kurs=toNum($event.target.value);$event.target.value=quo.f.Kurs?nf(quo.f.Kurs):''"></label>
-      <div class="sm:col-span-4 lb">Validity<div class="flex gap-2"><select class="inp" x-model="quo.f.ValMode"><option>Tidak Diatur</option><option>Berlaku Sampai</option></select><select class="inp" x-show="quo.f.ValMode==='Berlaku Sampai'" x-model="quo.f.ValDays"><option value="1">1 Hari</option><option value="3">3 Hari</option><option value="7">7 Hari</option><option value="30">30 Hari</option><option value="AKHIR">Akhir Bulan Input</option></select></div></div>
+      <div class="sm:col-span-4 lb">Validity<div class="flex gap-2"><div class="flex items-center gap-2"><button type="button" role="switch" :aria-checked="quo.f.ValMode==='Berlaku Sampai'" class="sw" :class="quo.f.ValMode==='Berlaku Sampai'?'sw-on':''" @click="quo.f.ValMode=quo.f.ValMode==='Berlaku Sampai'?'Tidak Diatur':'Berlaku Sampai'" aria-label="Berlaku sampai"><span class="sw-knob"></span></button><span class="text-xs whitespace-nowrap" style="color:var(--mut)" x-text="quo.f.ValMode==='Berlaku Sampai'?'Berlaku sampai':'Tidak diatur'"></span></div><select class="inp" x-show="quo.f.ValMode==='Berlaku Sampai'" x-model="quo.f.ValDays"><option value="1">1 Hari</option><option value="3">3 Hari</option><option value="7">7 Hari</option><option value="30">30 Hari</option><option value="AKHIR">Akhir bulan</option></select><span class="text-xs self-center whitespace-nowrap" style="color:var(--mut)" x-show="quo.f.ValMode==='Berlaku Sampai'&&quo.f.ValDays==='AKHIR'" x-text="'s/d '+quoEndDateTxt(quo.f.Tanggal)"></span></div></div>
     </div>
     <div class="flex justify-between items-center mt-5 mb-2"><p class="font-bold text-sm">2. Daftar Item</p><div class="flex gap-2"><button class="btn2" @click="quoAddRows(1)">+1 baris</button><button class="btn2" @click="quoAddRows(5)">+5 baris</button></div></div>
     <div class="grid gap-2 mb-1 text-[11px] font-bold" style="grid-template-columns:1.4fr 1fr 78px 1fr 78px 1fr 1.2fr 36px;color:var(--mut)"><span>Nama Item</span><span>Quote Price</span><span>Mata uang</span><span>COGS</span><span>Mata uang</span><span>Margin</span><span>Remarks</span><span></span></div>
     <template x-for="(it,i) in quo.f.Items" :key="i"><div class="grid gap-2 mb-2 items-center" style="grid-template-columns:1.4fr 1fr 78px 1fr 78px 1fr 1.2fr 36px">
       <input class="inp" list="prodListAZ" placeholder="Pilih produk atau ketik baru" x-model="it.nama" maxlength="150" autocomplete="off">
       <input class="inp" placeholder="0" inputmode="numeric" :value="it.quote?nf(it.quote):''" @change="it.quote=toNum($event.target.value);$event.target.value=it.quote?nf(it.quote):''">
-      <select class="inp" x-model="it.qcur"><option>IDR</option><option>USD</option></select>
+      <div class="flex gap-1"><button type="button" class="choice choice-tiny" :class="it.qcur==='IDR'?'choice-on':''" @click="it.qcur='IDR'">IDR</button><button type="button" class="choice choice-tiny" :class="it.qcur==='USD'?'choice-on':''" @click="it.qcur='USD'">USD</button></div>
       <input class="inp" placeholder="0" inputmode="numeric" :value="it.cogs?nf(it.cogs):''" @change="it.cogs=toNum($event.target.value);$event.target.value=it.cogs?nf(it.cogs):''">
-      <select class="inp" x-model="it.ccur"><option>IDR</option><option>USD</option></select>
-      <p class="text-sm font-bold whitespace-nowrap" x-text="quoMTxt(it)"></p>
+      <div class="flex gap-1"><button type="button" class="choice choice-tiny" :class="it.ccur==='IDR'?'choice-on':''" @click="it.ccur='IDR'">IDR</button><button type="button" class="choice choice-tiny" :class="it.ccur==='USD'?'choice-on':''" @click="it.ccur='USD'">USD</button></div>
+      <p class="text-[11px] font-semibold whitespace-nowrap leading-tight" x-text="quoMTxt(it)"></p>
       <input class="inp" placeholder="Remarks" x-model="it.remarks" maxlength="300">
       <button class="rbtn" style="width:36px;height:36px" @click="quo.f.Items.splice(i,1)" :disabled="quo.f.Items.length<=1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" x-html="ic('x')"></svg></button>
     </div></template>
@@ -1790,7 +1846,7 @@ function app(){return{
  user:null,team:[],customers:[],updates:[],budget:[],sbc:[],notifs:[],todos:[],transfers:[],
  dark:false,sbMin:false,menu:false,tab:'dashboard',spTab:'perf',now:new Date(),today:ymdOf(new Date()),
  env:{wx:null,aq:null,rates:null,prayer:null,at:null},kota:localStorage.getItem('crm_kota')||'Jakarta',
- viewOwner:'',ownerSel:'ALL',per:'this',perMonth:ymOf(new Date()),chMetric:'Rev',c4:0,c7:0,calOff:0,tickIdx:0,rx:0,ry:0,
+ viewOwner:'',ownerSel:'ALL',per:'this',perMonth:ymOf(new Date()),perOpen:false,actSlide:0,chMetric:'Rev',spPr:{id:''},c4:0,c7:0,calOff:0,tickIdx:0,rx:0,ry:0,
  sbcSort:{k:'nama',d:1},inp:{open:false,tab:'bud',rb:[],mb:[],cust:'',crb:0,cmb:0},
  cq:{q:'',status:'',grade:'',seg:'',sub:'',fin:'',fopen:false},pm:{open:false,i:-1,f:{}},ue:{id:'',tanggal:'',aksi:'',catatan:''},cd:'',cf:{Alamat:[],Kontak:[],Produk:[]},cfOpen:false,dup:{open:false,mode:'',items:[]},tr:{open:false,to:''},nu:{tanggal:'',aksi:'Visit',catatan:''},
  setOpen:false,forcePw:false,st:{tab:'profil',preview:'',shortcut:[],metrik:'revenue',tema:'light',kota:'Jakarta',po:'',pn:'',pn2:''},
@@ -2076,7 +2132,7 @@ function app(){return{
     };
     return d[g]||'';
   },
-  quoValidSafe(q){
+  quoValidSafe(q){const rr=String(q&&q.Validity||'');if(/akhir bulan/i.test(rr))return 's/d '+this.quoEndDateTxt(q.Tanggal);
     try{
       const raw=q&&q.Validity;
       if(raw instanceof Date)return fmtD(ymdOf(raw));
@@ -2179,6 +2235,48 @@ function app(){return{
     return its.map((i,k)=>{const pr=this.prodOf(i.ProdID);const q=Number(i.Qty)||0,h=Number(i.Harga)||0;return {k:k,ProdID:i.ProdID,nama:pr?pr.Nama:'(produk dihapus)',Qty:q,Harga:h,sub:q*h}});
   },
   poItemsById(id){const p=this.pos.find(x=>x.ID===id);return p?this.poItems(p):[]},
+  quoEndDateTxt(t){
+    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(t||''));if(!m)return '–';
+    const base=new Date(+m[1],+m[2]-1,+m[3]+1);
+    const end=new Date(base.getFullYear(),base.getMonth()+1,0);
+    const B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    return end.getDate()+' '+B[end.getMonth()]+' '+end.getFullYear();
+  },
+  quoTot(){
+    const f=this.quo.f||{},k=Number(f.Kurs)||0;
+    const conv=(v,c)=>c==='USD'?v*k:v;
+    let quote=0,cogs=0;
+    (f.Items||[]).forEach(it=>{quote+=conv(toNum(it.quote),it.qcur||'IDR');cogs+=conv(toNum(it.cogs),it.ccur||'IDR')});
+    const ppn=f.PriceTerms==='Include'?0:quote*0.11;
+    return {quote:quote,cogs:cogs,ppn:ppn,grand:quote+ppn};
+  },
+  canFinSp(){return !!this.user&&this.user.role!=='Sales Executive'},
+  teamName(ini){const t=this.team.find(x=>x.ini===ini);return t?t.name:ini},
+  spLines(){
+    const months=this.periodList('ytd'), id=this.spPr.id, out=[];
+    this.pos.filter(p=>months.includes(String(p.Tanggal||'').slice(0,7))).forEach(p=>{
+      this.poItems(p).forEach(it=>{
+        if(id&&it.ProdID!==id)return;
+        out.push({key:p.ID+'-'+it.k,date:p.Tanggal,no:p.NoPO,cust:this.custName(p.CustID),owner:this.teamName(p.Owner),prod:it.nama,qty:it.Qty,harga:it.Harga,total:it.sub});
+      });
+    });
+    return out.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  },
+  spTotals(){const L=this.spLines();return {val:L.reduce((a,r)=>a+r.total,0),qty:L.reduce((a,r)=>a+r.qty,0)}},
+  spLatestCogs(id){
+    const bs=this.batches.filter(b=>b.ProdID===id&&Number(b.COGS)>0);
+    if(!bs.length)return 0;
+    bs.sort((a,b)=>String(b.Batchcode).localeCompare(String(a.Batchcode),undefined,{numeric:true,sensitivity:'base'}));
+    return Number(bs[0].COGS)||0;
+  },
+  setPer(v){this.per=v;this.perOpen=false},
+  perLabel(){
+    const p=this.per;
+    if(p==='this')return 'Bulan Ini';
+    if(p==='ytd')return 'FYTD '+this.fyLabel();
+    if(/^Q[1-4]$/.test(p))return p+' FY '+this.fyLabel();
+    return this.mLabel(this.perMonth);
+  },
   pdrop(t){const p=this.pipe.find(x=>x.ID===this.pdrag);this.pdrag='';if(p)this.movePipe(p,t)},
 
  // ---------- Tahap B: activity report (52 minggu tahun fiskal, minggu 1 mulai 1 Juli) ----------
@@ -2317,7 +2415,7 @@ function app(){return{
     const items=(f.Items||[]).filter(it=>String(it.nama||'').trim());
     if(!items.length){this.toast('Isi minimal satu item.','err');return}
     if(this.quoMismatch()&&!(Number(f.Kurs)>0)){this.toast('Kurs wajib diisi karena ada item dengan mata uang berbeda.','err');return}
-    const val=f.ValMode==='Tidak Diatur'?'Tidak Diatur':'Berlaku Sampai: '+(f.ValDays==='AKHIR'?'Akhir Bulan Input':f.ValDays+' Hari');
+    const val=f.ValMode==='Tidak Diatur'?'Tidak Diatur':'Berlaku Sampai: '+(f.ValDays==='AKHIR'?'Akhir bulan ('+this.quoEndDateTxt(f.Tanggal)+')':f.ValDays+' Hari');
     this.loading=true;
     try{const j=await this.api('saveQuo',{quo:{ID:f.ID,CustID:f.CustID,Tanggal:f.Tanggal,NoQuotation:f.NoQuotation,PriceTerms:f.PriceTerms,Kurs:f.Kurs,Validity:val,Items:items}});
       const i=this.quotations.findIndex(x=>x.ID===j.quo.ID);if(i>=0)this.quotations.splice(i,1,j.quo);else this.quotations.push(j.quo);
