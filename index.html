@@ -585,6 +585,9 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
 .dark .app-root .seg-tabs{background:#161920;box-shadow:inset -3px -3px 7px rgba(255,255,255,.04),inset 3px 3px 7px rgba(0,0,0,.6)}
 .dark .app-root .seg-tab{color:#94A3B8}
 .dark .app-root .seg-tab.seg-tab-on{background:#161920;color:#E5C158;box-shadow:-3px -3px 7px rgba(255,255,255,.04),3px 3px 7px rgba(0,0,0,.6)}
+/* v70: frozen table headers */
+.app-root .cust-scroll .tbl thead th{position:sticky!important;top:0;z-index:20;background:var(--solid)!important;box-shadow:0 1px 0 rgba(128,140,170,.25)}
+.app-root .cust-scroll{background:transparent}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin></head>
 <body x-data="app()" x-init="init()" x-effect="navTrack(tab)"><div class="blob blob--teal" aria-hidden="true"></div><div class="blob blob--violet" aria-hidden="true"></div><div class="blob blob--blue" aria-hidden="true"></div>
@@ -1103,6 +1106,39 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
 </section>
 
 <!-- ===== HISTORY QUOTATION ===== -->
+<section x-show="tab==='customer'&&subOn==='pb'" x-cloak>
+  <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+    <h2 class="text-xl font-extrabold">Customer Management</h2>
+    
+  </div>
+  <div class="flex flex-wrap gap-2 items-center mb-3">
+    <input class="inp" style="max-width:340px" placeholder="Cari nama, perusahaan, telepon, email…" x-model="pb.q" aria-label="Cari kontak">
+    <div class="relative" @click.outside="pbFOpen=false">
+      <button class="btn2" @click="pbFOpen=!pbFOpen" aria-haspopup="true" :aria-expanded="pbFOpen">Filter <span class="chip c-ac ml-1" x-show="pbCount()" x-text="'('+pbCount()+')'"></span></button>
+      <div class="glass p-4 absolute right-0 mt-2 z-40 w-[300px] max-h-[70vh] overflow-y-auto" style="background:var(--solid)" x-show="pbFOpen" x-cloak>
+        <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Posisi</p>
+        <div class="flex flex-wrap gap-1 mb-3"><template x-for="x in pbPositions()" :key="x"><button class="chip cursor-pointer" :class="pb.jab===x?'c-ac':''" @click="pb.jab=pb.jab===x?'':x" x-text="x"></button></template></div>
+        <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Perusahaan</p>
+        <select class="inp w-full mb-3" x-model="pb.comp"><option value="">Semua perusahaan</option><template x-for="x in pbCompanies()" :key="x"><option :value="x" x-text="x"></option></template></select>
+        <div class="flex justify-between gap-2 pt-2 border-t" style="border-color:rgba(128,140,170,.2)"><button class="btn2" @click="pbReset()">Reset Filter</button><button class="btn" @click="pbFOpen=false">Terapkan</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="glass p-4 overflow-auto cust-scroll" style="max-height:65vh">
+    <table class="tbl"><thead><tr><th>Nama Kontak</th><th>Posisi</th><th>Perusahaan</th><th>Telepon / WA</th><th>Email</th><th>Sales Owner</th></tr></thead>
+      <tbody>
+        <template x-for="r in pbRows()" :key="r.key"><tr>
+          <td class="font-semibold" x-text="r.disp"></td>
+          <td x-text="r.jab"></td>
+          <td x-text="r.comp"></td>
+          <td><a x-show="r.telp" class="underline" :href="'https://wa.me/'+waNum(r.telp)" target="_blank" rel="noopener" x-text="r.telp"></a></td>
+          <td x-text="r.email||'–'"></td>
+          <td x-text="r.owner"></td>
+        </tr></template>
+      </tbody></table>
+    <p class="text-sm py-4 text-center" style="color:var(--mut)" x-show="!pbRows().length">Belum ada kontak pada cakupan akses Anda.</p>
+  </div>
+</section>
 <section x-show="tab==='customer'&&subOn==='cquo'" x-cloak>
   <div class="flex justify-between items-center flex-wrap gap-2 mb-3">
     <h2 class="text-xl font-extrabold">History Quotation</h2>
@@ -1179,7 +1215,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
 </section>
 
 <!-- ===== CUSTOMER MANAGEMENT ===== -->
-      <section x-show="tab==='customer'&&subOn!=='cpo'&&subOn!=='cquo'">
+      <section x-show="tab==='customer'&&subOn!=='cpo'&&subOn!=='cquo'&&subOn!=='pb'">
         <div x-show="!cdata">
           <div class="flex items-center justify-between gap-3 flex-wrap mb-3"><h2 class="text-xl font-extrabold">Customer Management</h2><button class="btn" @click="newCust()"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" x-html="ic('plus')"></svg>Customer</button></div>
           <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
@@ -1208,7 +1244,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
             </div>
           </div>
           <div class="glass p-2 overflow-x-auto">
-            <table class="tbl"><thead><tr><th>Customer</th><th>Status</th><th>Grade</th><th>Pipeline</th><th>Financial</th><th>Update terakhir</th></tr></thead><tbody>
+            <div class="cust-scroll overflow-auto" style="max-height:68vh"><table class="tbl"><thead><tr><th>Customer</th><th>Status</th><th>Grade</th><th>Pipeline</th><th>Financial</th><th>Update terakhir</th></tr></thead><tbody>
               <template x-for="r in custRows" :key="r.c.ID"><tr class="hv">
                 <td><button class="font-bold underline text-left" @click="cd=r.c.ID;nu.tanggal=today" x-text="r.c.Badan==='Perorangan'?r.c.Nama:cn(r.c)"></button><p class="text-[11px]" style="color:var(--mut)"><span x-text="[r.c.Seg1,r.c.Seg2].filter(Boolean).join(' › ')"></span><span x-show="team.length>1" x-text="' · '+ownerName(r.c.Owner)"></span></p><span class="chip c-mu" x-show="r.c.Badan==='Perorangan'">Perorangan</span></td>
                 <td><span class="chip" :class="r.c.Status==='Existing'?'c-ok':'c-wr'" x-text="r.c.Status"></span></td>
@@ -1216,7 +1252,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
                 <td><div class="flex items-center -space-x-2"><template x-for="b in custBadges(r.c.ID)" :key="b.t"><span class="pbadge" :class="'pb-'+b.k" :title="b.t+' · '+(b.names||[]).join(', ')+' · Rp '+nf(b.v)" x-text="b.s"></span></template><span x-show="!custBadges(r.c.ID).length" style="color:var(--mut)">–</span></div></td>
                 <td><button class="chip" x-show="r.c.Status==='Existing'" :class="r.c.Finansial==='Overdue'?'c-er':'c-ok'" :disabled="!canEdit(r.c.Owner)" @click="toggleFin(r.c)" title="Klik untuk ubah" x-text="r.c.Finansial||'No overdue'"></button><span x-show="r.c.Status!=='Existing'" style="color:var(--mut)">–</span></td>
                 <td class="text-xs"><span x-show="r.last" x-text="r.last?fmtD(r.last.Tanggal)+' · '+r.last.Aksi:''"></span><span x-show="!r.last" style="color:var(--mut)">Belum ada</span></td></tr></template>
-            </tbody></table>
+            </tbody></table></div>
             <p class="text-sm py-8 text-center" style="color:var(--mut)" x-show="!custRows.length">Belum ada customer yang cocok. Klik “+ Customer” untuk menambah.</p>
           </div>
         </div>
@@ -2413,6 +2449,25 @@ function app(){return{
     if(a>c+1)return 'position:sticky;right:'+((N-1-a)*10)+'px;z-index:'+(N-a)+';';
     return 'position:relative;z-index:'+(40+(a===c?1:0))+';';
   },
+  pbSortKey(n){let x=String(n||'').trim(),p;do{p=x;x=x.replace(/^(bapak|bpk\.?|ibu|bu|mr\.?|mrs\.?|ms\.?)\s+/i,'')}while(x!==p);return x},
+  pbRows(){
+    const q=String(this.pb.q||'').toLowerCase(), out=[];
+    this.customers.forEach(c=>{
+      (c.Kontak||[]).forEach((k,i)=>{
+        const nm=String(k.nama||'').trim();
+        if(!nm&&!k.telp&&!k.email)return;
+        out.push({key:c.ID+'-'+i,disp:((k.sapaan?k.sapaan+' ':'')+nm).trim(),sort:this.pbSortKey(nm),jab:k.jabatan||'–',jabKey:k.jabatan||'',comp:c.Nama,telp:k.telp||'',email:k.email||'',owner:this.teamName(c.Owner)});
+      });
+    });
+    return out
+      .filter(r=>(!this.pb.jab||r.jabKey===this.pb.jab)&&(!this.pb.comp||r.comp===this.pb.comp)&&(!q||(r.disp+' '+r.comp+' '+r.telp+' '+r.email).toLowerCase().includes(q)))
+      .sort((a,b)=>a.sort.localeCompare(b.sort,'id',{sensitivity:'base'}));
+  },
+  pbPositions(){const set={};this.customers.forEach(c=>(c.Kontak||[]).forEach(k=>{if(k.jabatan)set[k.jabatan]=1}));return Object.keys(set).sort((a,b)=>a.localeCompare(b,'id'))},
+  pbCompanies(){return [...new Set(this.customers.map(c=>c.Nama).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id',{sensitivity:'base'}))},
+  pbCount(){return (this.pb.jab?1:0)+(this.pb.comp?1:0)},
+  pbReset(){this.pb.jab='';this.pb.comp=''},
+  waNum(t){let d=String(t||'').replace(/\D/g,'');if(d.indexOf('0')===0)d='62'+d.slice(1);return d},
   pdrop(t){const p=this.pipe.find(x=>x.ID===this.pdrag);this.pdrag='';if(p)this.movePipe(p,t)},
 
  // ---------- Tahap B: activity report (52 minggu tahun fiskal, minggu 1 mulai 1 Juli) ----------
@@ -2437,7 +2492,7 @@ function app(){return{
  // ---------- util tampilan ----------
  ic(n){return ICON[n]||ICON[{home:'home',perf:'chart',customer:'users',product:'box',pipeline:'funnel',activity:'clip',tim:'eye'}[n]]||''},
  get nav(){const a=[['dashboard','Dashboard','home'],['perf','Sales Performance','chart'],['customer','Customer Management','users'],['product','Product Management','box'],['pipeline','Pipeline','funnel'],['activity','Activity Report','clip']];if(this.user&&this.user.role!=='Sales Executive')a.push(['tim','Tim','eye']);return a},
- soonTabs:[],cmpPos:50,PACK_T:['BAG','BOX/CARTON','PAIL/JERRYCAN','DRUM','IBC','BULK'],incPack:{},lockBusy:false,navStack:[],archF:{open:false,q:''},cuVal:0,twText:'',_tw:null,_cuR:null,custBud:{open:false,cust:'',owner:'',rows:[]},inqCust:'',inqAll:0,noteF:{open:false,judul:'',isi:''},wkF:{open:false,wk:0,f:{}},PIPE_ST:['Lead','Qualified','Sample','Quotation','Negotiation','Win','Lost'],PW_ST:{Lead:10,Qualified:25,Sample:50,Quotation:60,Negotiation:75,Win:100,Lost:0},subOn:'',scrolled:false,inqFil:'',inqMod:{open:false,nama:'',kat:''},quoCust:'',quoOpen:{},quo:{open:false,f:{}},poFil:{m:'',st:'',prod:'',cust:'',owner:''},poFOpen:false,qa:{open:false,kind:'',cust:'',ket:''},calOpen:false,calOff:0,calSel:'',lkForm:false,geo:{lat:-6.2088,lon:106.8456,name:'Jakarta',src:'default'},
+ soonTabs:[],cmpPos:50,PACK_T:['BAG','BOX/CARTON','PAIL/JERRYCAN','DRUM','IBC','BULK'],incPack:{},lockBusy:false,navStack:[],csec:'db',pb:{q:'',jab:'',comp:''},pbFOpen:false,archF:{open:false,q:''},cuVal:0,twText:'',_tw:null,_cuR:null,custBud:{open:false,cust:'',owner:'',rows:[]},inqCust:'',inqAll:0,noteF:{open:false,judul:'',isi:''},wkF:{open:false,wk:0,f:{}},PIPE_ST:['Lead','Qualified','Sample','Quotation','Negotiation','Win','Lost'],PW_ST:{Lead:10,Qualified:25,Sample:50,Quotation:60,Negotiation:75,Win:100,Lost:0},subOn:'',scrolled:false,inqFil:'',inqMod:{open:false,nama:'',kat:''},quoCust:'',quoOpen:{},quo:{open:false,f:{}},poFil:{m:'',st:'',prod:'',cust:'',owner:''},poFOpen:false,qa:{open:false,kind:'',cust:'',ket:''},calOpen:false,calOff:0,calSel:'',lkForm:false,geo:{lat:-6.2088,lon:106.8456,name:'Jakarta',src:'default'},
  go(t){this.tab=t;this.menu=false;if(t!=='customer')this.cd='';if(t==='activity'&&!this.plF.Tanggal)this.plF.Tanggal=this.nextWk.s;window.scrollTo(0,0)},
  toast(msg,type){const id=Date.now()+Math.random();this.toasts.push({id,msg,type:type||'ok'});setTimeout(()=>{this.toasts=this.toasts.filter(t=>t.id!==id)},3800)},
  applyDark(){document.documentElement.classList.toggle('dark',this.dark)},
@@ -2521,7 +2576,7 @@ function app(){return{
  goCust(id){this.go('customer');this.cd=id},
  goProd(id){this.openProdPage(id,'batch')},
  subNav(p){
-  if(p==='customer')return [['cpo','History PO',true,'customer'],['cquo','History Quotation',true,'customer']];
+  if(p==='customer')return [['cdb','Customer Database',true,'customer'],['cpo','History PO',true,'customer'],['cquo','History Quotation',true,'customer'],['pb','Phonebook',true,'customer']];
   if(p==='product')return [['pinq','Product Inquiry',true,'product']];
   return [];
  },
