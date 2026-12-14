@@ -592,6 +592,20 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
 .app-root .stack-card{height:auto!important;min-height:92px;overflow:visible!important;gap:4px}
 .app-root .stack-card>*{flex-shrink:0;line-height:1.3}
 .app-root .wk-col .stack-list{max-height:calc(3*104px + 8px)!important;overflow-y:auto;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+/* v72 */
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.app-root .skel{position:relative;overflow:hidden;pointer-events:none}
+.app-root .skel>*{visibility:hidden}
+.app-root .skel::before{content:'';position:absolute;inset:14px;border-radius:14px;background:rgba(148,163,184,.14);display:block!important}
+.app-root .skel::after{content:'';position:absolute;inset:0;border-radius:inherit;display:block!important;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+.dark .app-root .skel::before{background:rgba(255,255,255,.05)}
+.dark .app-root .skel::after{background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);background-size:200% 100%}
+.app-root .skel{transition:opacity .35s ease}
+.app-root .pipe-col-body{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);padding-top:2px;padding-bottom:2px}
+@supports (animation-timeline: view()){
+  @keyframes pipeReveal{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .app-root .pipe-card{animation:pipeReveal linear both;animation-timeline:view(block);animation-range:entry 0% entry 30%}
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin></head>
 <body x-data="app()" x-init="init()" x-effect="navTrack(tab)"><div class="blob blob--teal" aria-hidden="true"></div><div class="blob blob--violet" aria-hidden="true"></div><div class="blob blob--blue" aria-hidden="true"></div>
@@ -795,12 +809,23 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
     <div class="flex gap-2 items-center flex-wrap">
       <div class="relative" @click.outside="perOpen=false">
         <button class="btn2" @click="perOpen=!perOpen" aria-haspopup="true" :aria-expanded="perOpen">Periode: <b class="ml-1" x-text="perLabel()"></b> <span class="ml-1">▾</span></button>
-        <div class="glass p-3 absolute right-0 mt-2 z-40 w-[280px]" style="background:var(--solid)" x-show="perOpen" x-cloak>
+        <div class="glass p-3 absolute right-0 mt-2 z-40 w-[280px]" :class="dashLoading?'skel':''" style="background:var(--solid)" x-show="perOpen" x-cloak>
           <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Periode</p>
           <div class="flex flex-col gap-1">
-            <button class="chip cursor-pointer text-left" :class="per==='this'?'c-ac':''" @click="setPer('this')">Bulan Ini</button>
-            <button class="chip cursor-pointer text-left" :class="per==='ytd'?'c-ac':''" @click="setPer('ytd')">FYTD</button>
+            <button class="chip cursor-pointer text-left" :class="per==='this'?'c-ac':''" @click="setPer('this')">Current Month</button>
             <button class="chip cursor-pointer text-left" :class="per==='fy'?'c-ac':''" @click="setPer('fy')">FY</button>
+            <button class="chip cursor-pointer text-left" :class="per==='ytd'?'c-ac':''" @click="setPer('ytd')">FYTD</button>
+            <button class="chip cursor-pointer text-left" :class="/^Q[1-4]$/.test(per)?'c-ac':''" @click="pqOpen=!pqOpen" :aria-expanded="pqOpen">Quarterly <span x-text="pqOpen?'▴':'▾'"></span></button>
+            <div x-show="pqOpen" x-cloak class="grid grid-cols-2 gap-1 pl-2">
+              <button class="chip cursor-pointer" :class="per==='Q1'?'c-ac':''" @click="setPer('Q1')">Q1 (Jul–Sep)</button>
+              <button class="chip cursor-pointer" :class="per==='Q2'?'c-ac':''" @click="setPer('Q2')">Q2 (Okt–Des)</button>
+              <button class="chip cursor-pointer" :class="per==='Q3'?'c-ac':''" @click="setPer('Q3')">Q3 (Jan–Mar)</button>
+              <button class="chip cursor-pointer" :class="per==='Q4'?'c-ac':''" @click="setPer('Q4')">Q4 (Apr–Jun)</button>
+            </div>
+            <button class="chip cursor-pointer text-left" :class="per==='custom'?'c-ac':''" @click="pmOpen=!pmOpen" :aria-expanded="pmOpen">Custom Month <span x-text="pmOpen?'▴':'▾'"></span></button>
+            <div x-show="pmOpen" x-cloak class="pl-2">
+              <input type="month" class="inp w-full" x-model="perMonth" @change="setPer('custom')" aria-label="Pilih bulan">
+            </div>
           </div>
         </div>
       </div>
@@ -811,7 +836,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
 
     <!-- 1 & 2: Pie + persentase; angka penuh di bawah pie -->
     <template x-for="k in ['Rev','Mar']" :key="k">
-      <div class="glass p-3 lg:col-span-3 cursor-pointer" @click="go('perf')">
+      <div class="glass p-3 lg:col-span-3 cursor-pointer" :class="dashLoading?'skel':''" @click="go('perf')">
         <div class="flex justify-between items-center gap-2">
           <p class="text-[10px] font-bold uppercase tracking-wide" style="color:var(--mut)" x-text="k==='Rev'?'Sales Revenue':'Sales Margin'"></p>
           <span class="chip c-ac" x-show="singleCur" x-text="stLabel(monthPct(viewOwner,k))"></span>
@@ -826,7 +851,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
     </template>
 
     <!-- 3: Carousel 4 slide -->
-    <div class="glass p-3 lg:col-span-3 flex flex-col self-stretch h-full overflow-hidden">
+    <div class="glass p-3 lg:col-span-3 flex flex-col self-stretch h-full overflow-hidden" :class="dashLoading?'skel':''">
       <div class="flex justify-between items-center gap-2">
         <p class="text-[10px] font-bold uppercase tracking-wide truncate" style="color:var(--mut)" x-text="['Growth bulan ini','Top 5 Customer','Top 5 Produk','Status Progress'][c4]"></p>
         <div class="flex gap-1 shrink-0">
@@ -882,7 +907,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
     </div>
 
     <!-- 4: Activity Report (vertikal, ringkas) -->
-    <div class="glass p-3 lg:col-span-3 overflow-hidden min-w-0 flex flex-col relative z-10 isolate" style="height:330px"><div class="relative flex-1 min-h-0 min-w-0 overflow-hidden"><div class="absolute inset-0 overflow-hidden cursor-pointer transition-transform duration-500 ease-out" :class="actSlide!==0?'invisible':''" :style="'transform:translateX('+((0-actSlide)*100)+'%)'" @click="go('activity')">
+    <div class="glass p-3 lg:col-span-3 overflow-hidden min-w-0 flex flex-col relative z-10 isolate" :class="dashLoading?'skel':''" style="height:330px"><div class="relative flex-1 min-h-0 min-w-0 overflow-hidden"><div class="absolute inset-0 overflow-hidden cursor-pointer transition-transform duration-500 ease-out" :class="actSlide!==0?'invisible':''" :style="'transform:translateX('+((0-actSlide)*100)+'%)'" @click="go('activity')">
       <p class="text-[10px] font-bold uppercase tracking-wide" style="color:var(--mut)">Activity Report · Minggu ke-<span x-text="fw.w"></span></p>
       <p class="text-[10px]" style="color:var(--mut)" x-text="fmtD(fw.s)+' – '+fmtD(fw.e)"></p>
       <div class="flex flex-col mt-1">
@@ -906,7 +931,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
     </div>
 
     <!-- 5: Chart (besar) -->
-    <div class="glass p-4 lg:col-span-8">
+    <div class="glass p-4 lg:col-span-8" :class="dashLoading?'skel':''">
       <div class="flex justify-between items-center mb-2 flex-wrap gap-2">
         <p class="font-bold">Achievement vs Budget <span class="text-xs font-normal" style="color:var(--mut)" x-text="chartLabel"></span></p>
         <div class="flex gap-1"><button class="btn2" :class="chMetric==='Rev'?'c-ac':''" @click="chMetric='Rev'">Revenue</button><button class="btn2" :class="chMetric==='Mar'?'c-ac':''" @click="chMetric='Mar'">Margin</button></div>
@@ -927,7 +952,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
     </div>
 
     <!-- 6: Funnel (besar) -->
-    <div class="glass p-4 lg:col-span-4">
+    <div class="glass p-4 lg:col-span-4" :class="dashLoading?'skel':''">
       <div class="flex justify-between items-center mb-2"><p class="font-bold">Highlight Pipeline</p><button class="btn2" @click="go('pipeline')">Buka</button></div>
       <div class="relative cmp-box overflow-hidden rounded-2xl"><div class="flex flex-col gap-1.5">
         <template x-for="(s,i) in PIPE_OPEN" :key="s">
@@ -957,9 +982,20 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
             <div class="glass p-3 absolute right-0 mt-2 z-40 w-[280px]" style="background:var(--solid)" x-show="spPerOpen" x-cloak>
           <p class="text-[11px] font-bold uppercase mb-1" style="color:var(--mut)">Periode</p>
           <div class="flex flex-col gap-1">
-            <button class="chip cursor-pointer text-left" :class="per==='this'?'c-ac':''" @click="setPerSp('this')">Bulan Ini</button>
-            <button class="chip cursor-pointer text-left" :class="per==='ytd'?'c-ac':''" @click="setPerSp('ytd')">FYTD</button>
+            <button class="chip cursor-pointer text-left" :class="per==='this'?'c-ac':''" @click="setPerSp('this')">Current Month</button>
             <button class="chip cursor-pointer text-left" :class="per==='fy'?'c-ac':''" @click="setPerSp('fy')">FY</button>
+            <button class="chip cursor-pointer text-left" :class="per==='ytd'?'c-ac':''" @click="setPerSp('ytd')">FYTD</button>
+            <button class="chip cursor-pointer text-left" :class="/^Q[1-4]$/.test(per)?'c-ac':''" @click="pqOpen=!pqOpen" :aria-expanded="pqOpen">Quarterly <span x-text="pqOpen?'▴':'▾'"></span></button>
+            <div x-show="pqOpen" x-cloak class="grid grid-cols-2 gap-1 pl-2">
+              <button class="chip cursor-pointer" :class="per==='Q1'?'c-ac':''" @click="setPerSp('Q1')">Q1 (Jul–Sep)</button>
+              <button class="chip cursor-pointer" :class="per==='Q2'?'c-ac':''" @click="setPerSp('Q2')">Q2 (Okt–Des)</button>
+              <button class="chip cursor-pointer" :class="per==='Q3'?'c-ac':''" @click="setPerSp('Q3')">Q3 (Jan–Mar)</button>
+              <button class="chip cursor-pointer" :class="per==='Q4'?'c-ac':''" @click="setPerSp('Q4')">Q4 (Apr–Jun)</button>
+            </div>
+            <button class="chip cursor-pointer text-left" :class="per==='custom'?'c-ac':''" @click="pmOpen=!pmOpen" :aria-expanded="pmOpen">Custom Month <span x-text="pmOpen?'▴':'▾'"></span></button>
+            <div x-show="pmOpen" x-cloak class="pl-2">
+              <input type="month" class="inp w-full" x-model="perMonth" @change="setPerSp('custom')" aria-label="Pilih bulan">
+            </div>
           </div>
         </div>
           </div>
@@ -1444,7 +1480,7 @@ html:not(.dark) .app-root .pm-fab{background:#F5F7FA;box-shadow:-6px -6px 14px #
               <div class="w-[250px] shrink-0 rounded-2xl p-2" style="background:rgba(128,140,170,.1)" @dragover.prevent @drop.prevent="pdrop(t)">
                 <div class="flex justify-between items-center px-1 pb-1"><p class="font-bold text-sm" x-text="t+' · '+PW_ST[t]+'%'"></p><span class="chip" :class="t==='Win'?'c-ok':t==='Lost'?'c-er':'c-ac'" x-text="pipeCards(t).length"></span></div>
                 <p class="text-[11px] px-1 pb-2" style="color:var(--mut)" x-text="rpc(pipeStageSum(t))"></p>
-                <div class="space-y-2 overflow-y-auto pr-1" style="max-height:calc(5 * 150px)">
+                <div class="space-y-2 overflow-y-auto pr-1 pipe-col-body" style="max-height:calc(3 * 176px + 2px)">
                   <template x-for="p in pipeCards(t)" :key="p.ID">
                     <div class="solid p-2.5 text-sm cursor-grab pipe-card" :draggable="canEdit(p.Owner)?'true':'false'" @dragstart="if(canEdit(p.Owner))pdrag=p.ID" @dragend="pdrag=''" :class="pdrag===p.ID?'opacity-50':''">
                       <span class="text-[11px] font-bold tracking-wide" :class="p.Tipe==='NPD'?'text-amber-500':'text-indigo-500'" x-text="p.Tipe||'NPD'"></span>
@@ -1957,7 +1993,7 @@ function app(){return{
  user:null,team:[],customers:[],updates:[],budget:[],sbc:[],notifs:[],todos:[],transfers:[],
  dark:false,sbMin:false,menu:false,tab:'dashboard',spTab:'perf',now:new Date(),today:ymdOf(new Date()),
  env:{wx:null,aq:null,rates:null,prayer:null,at:null},kota:localStorage.getItem('crm_kota')||'Jakarta',
- viewOwner:'',ownerSel:'ALL',per:'this',perMonth:ymOf(new Date()),perOpen:false,spPerOpen:false,pvFOpen:false,actSlide:0,chMetric:'Rev',spPr:{id:''},c4:0,c7:0,calOff:0,tickIdx:0,rx:0,ry:0,
+ viewOwner:'',ownerSel:'ALL',per:'this',perMonth:ymOf(new Date()),dashLoading:true,pqOpen:false,pmOpen:false,perOpen:false,spPerOpen:false,pvFOpen:false,actSlide:0,chMetric:'Rev',spPr:{id:''},c4:0,c7:0,calOff:0,tickIdx:0,rx:0,ry:0,
  sbcSort:{k:'nama',d:1},inp:{open:false,tab:'bud',rb:[],mb:[],cust:'',crb:0,cmb:0},
  cq:{q:'',status:'',grade:'',seg:'',sub:'',fin:'',fopen:false},pm:{open:false,i:-1,f:{}},ue:{id:'',tanggal:'',aksi:'',catatan:''},cd:'',cf:{Alamat:[],Kontak:[],Produk:[]},cfOpen:false,dup:{open:false,mode:'',items:[]},tr:{open:false,to:''},nu:{tanggal:'',aksi:'Visit',catatan:''},
  setOpen:false,forcePw:false,st:{tab:'profil',preview:'',shortcut:[],metrik:'revenue',tema:'light',kota:'Jakarta',po:'',pn:'',pn2:''},
@@ -2380,8 +2416,9 @@ function app(){return{
     bs.sort((a,b)=>String(b.Batchcode).localeCompare(String(a.Batchcode),undefined,{numeric:true,sensitivity:'base'}));
     return Number(bs[0].COGS)||0;
   },
-  setPer(v){this.per=v;this.perOpen=false},
-  perLabel(){
+  setPer(v){this.per=v;this.perOpen=false;this.flashLoad()},
+  flashLoad(){this.dashLoading=true;clearTimeout(this._fl);this._fl=setTimeout(()=>{this.dashLoading=false},650)},
+  perLabel(){if(this.per==='custom')return this.mLabel(this.perMonth);
     const p=this.per;
     if(p==='this')return 'Bulan Ini';
     if(p==='ytd')return 'FYTD '+this.fyLabel();if(p==='fy')return 'FY '+this.fyLabel();
@@ -2413,7 +2450,7 @@ function app(){return{
     }catch(e){this.toast(e.message,'err')}
     this.loading=false;
   },
-  setPerSp(v){this.per=v;this.spPerOpen=false},
+  setPerSp(v){this.per=v;this.spPerOpen=false;this.flashLoad()},
   pvCount(){return (this.pv.kat?1:0)+(this.pv.prin?1:0)+(this.pv.orig?1:0)+(this.pv.stok?1:0)},
   pvReset(){this.pv.kat='';this.pv.prin='';this.pv.orig='';this.pv.stok=''},
   poCount(){return (this.poFil.m?1:0)+(this.poFil.st?1:0)+(this.poFil.prod?1:0)+(this.poFil.cust?1:0)+(this.poFil.owner?1:0)},
@@ -2556,7 +2593,7 @@ function app(){return{
   return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
  },
  readProf(){try{return JSON.parse(localStorage.getItem('crm_prof')||'null')}catch(e){return null}},
- applyBoot(j){Object.assign(this,{user:j.user,team:j.team,customers:j.customers,updates:j.updates,budget:j.budget,sbc:j.sbc,notifs:(j.notifs||[]).filter(n=>!(n.Tipe==='Catatan'&&this.noteExpired(n.Waktu))),todos:j.todos,transfers:j.transfers,products:j.products||[],batches:j.batches||[],pos:j.pos||[],pipe:j.pipe||[],plans:j.plans||[],quotations:j.quotations||[],inqAll:j.inqTotal||0});this.viewOwner=j.user.ini;this.ownerSel='ALL';},
+ applyBoot(j){Object.assign(this,{user:j.user,team:j.team,customers:j.customers,updates:j.updates,budget:j.budget,sbc:j.sbc,notifs:(j.notifs||[]).filter(n=>!(n.Tipe==='Catatan'&&this.noteExpired(n.Waktu))),todos:j.todos,transfers:j.transfers,products:j.products||[],batches:j.batches||[],pos:j.pos||[],pipe:j.pipe||[],plans:j.plans||[],quotations:j.quotations||[],inqAll:j.inqTotal||0});this.viewOwner=j.user.ini;this.ownerSel='ALL';this.dashLoading=false;},
  pieStyle(p){return `background:conic-gradient(var(--ac) ${Math.min(p||0,100)*3.6}deg,rgba(128,140,170,.22) 0)`},
  donutFor(l){const tot=l.reduce((a,x)=>a+x.v,0);if(!tot)return 'background:rgba(128,140,170,.25)';let acc=0;return 'background:conic-gradient('+l.map((x,i)=>{const s=acc/tot*100;acc+=x.v;return `${COL[i]} ${s}% ${acc/tot*100}%`}).join(',')+')'},
  topCustV3(n){const m={};this.sbc.filter(r=>r.Owner===this.viewOwner&&this.pl.includes(r.Periode)).forEach(r=>{const x=m[r.CustID]||(m[r.CustID]={id:r.CustID,n:r.Customer||this.custName(r.CustID),v:0});x.v+=r.RevActual});return Object.values(m).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,n)},
